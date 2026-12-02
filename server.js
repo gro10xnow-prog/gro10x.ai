@@ -630,6 +630,11 @@ app.get(['/superleague', '/superleague/', '/prototypes/superleague', '/prototype
 });
 app.use('/superleague', express.static(path.join(__dirname, 'public/superleague')));
 
+// Dhaka Metro Rail (MRT Line-6) — QR Interactive Prototype V2
+app.get(['/metro-qr', '/metro-qr/'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public/metro-qr/index.html'));
+});
+
 // Shomvob Academy — Journey Experience Prototype v1 (Customer Service & Call Centre Job Ready)
 app.get(['/prototypes/shomvob-academy', '/prototypes/shomvob-academy/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/prototypes/shomvob-academy/index.html'));

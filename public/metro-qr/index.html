@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ঢাকা মেট্রো রেল • QR Interactive Prototype V2</title>
+  <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lightweight QR Code Generator for real scannable deep-links -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            metro: {
+              DEFAULT: '#006a4e',
+              dark: '#004d38',
+              deep: '#073f2e',
+              light: '#e6f4ee',
+              mid: '#00a651',
+              mint: '#7ef0b2',
+            },
+            gp: {
+              DEFAULT: '#00a9e0',
+              dark: '#007ca8',
+            },
+            gold: {
+              DEFAULT: '#f2a900',
+              soft: '#fff3cd',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ease-out: cubic-bezier(.22, .9, .28, 1);
+      --brand-deep: #073f2e;
+      --brand-main: #006a4e;
+      --brand-accent: #00a9e0;
+    }
+
+    .brand-hero-bg {
+      background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-main) 65%, var(--brand-accent) 135%);
+    }
+
+    .brand-pass-bg {
+      background: linear-gradient(135deg, var(--brand-deep) 0%, var(--brand-main) 100%);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 72px;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    /* Animations */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+    .animate-pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      70% { opacity: 1; transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.42s var(--ease-out) both;
+    }
+
+    @keyframes riseIn {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-rise-in {
+      animation: riseIn 0.45s var(--ease-out) both;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.38s ease-in-out;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translate(-50%, -100%) translateY(0px); }
+      50% { transform: translate(-50%, -100%) translateY(-6px); }
+    }
+    .bike-bob {
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes trainSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(130%); }
+    }
+    .animate-train {
+      animation: trainSlide 7s linear infinite;
+    }
+
+    @keyframes hotspotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(242, 169, 0, 0.75); }
+      70% { box-shadow: 0 0 0 14px rgba(242, 169, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(242, 169, 0, 0); }
+    }
+    .hotspot-pulse {
+      animation: hotspotPulse 1.8s infinite;
+    }
+
+    /* Interactive press feedback */
+    .pressable {
+      transition: transform 0.16s var(--ease-out), box-shadow 0.2s var(--ease-out), background-color 0.2s;
+    }
+    .pressable:active {
+      transform: scale(0.965);
+    }
+
+    /* Ticket perforated cutout */
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .ticket-notch-left { left: -12px; }
+    .ticket-notch-right { right: -12px; }
+
+    /* Styled real file input */
+    .file-input-styled::file-selector-button {
+      background-color: #006a4e;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      margin-right: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .file-input-styled::file-selector-button:hover {
+      background-color: #004d38;
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f4f7f5] text-[#101613] dark:bg-[#0b110f] dark:text-[#eef5f1] min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- SIMULATED SMS NOTIFICATION TOAST (Slides down from top)                -->
+  <!-- ===================================================================== -->
+  <div id="sms-toast" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none opacity-0 -translate-y-8 transition-all duration-300 ease-out">
+    <div class="bg-white/95 dark:bg-[#192420]/95 backdrop-blur-md border border-emerald-200 dark:border-emerald-800 shadow-2xl rounded-2xl p-3.5 flex items-start gap-3 pointer-events-auto">
+      <div id="sms-toast-icon" class="w-10 h-10 rounded-xl bg-gp text-white flex items-center justify-center shrink-0 font-bold text-lg shadow-sm">
+        💬
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span id="sms-toast-sender" class="text-xs font-bold tracking-wide text-gp uppercase">GP-METRO SMS</span>
+          <span class="text-[11px] text-slate-400">এখনই • Simulated</span>
+        </div>
+        <p id="sms-toast-body" class="text-sm font-medium text-slate-800 dark:text-slate-100 mt-0.5 leading-snug"></p>
+      </div>
+      <button onclick="hideSmsToast()" aria-label="Close notification" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 text-lg leading-none">×</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY EXECUTIVE TOP BAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-metro-deep text-white shadow-md border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <button onclick="navigateTo('hub')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-metro-mid/25 border border-metro-mint/40 flex items-center justify-center text-lg shadow-inner group-hover:scale-105 transition-transform">
+          🚇
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm sm:text-base leading-tight tracking-tight">ঢাকা মেট্রো • MRT Line-6</span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse-dot"></span>
+              Prototype
+            </span>
+          </div>
+          <p id="header-brand-sub" class="text-[11px] text-emerald-200/80 leading-tight">QR Interactive Media • Grameenphone (Telco)</p>
+        </div>
+      </button>
+
+      <!-- Controls: Brand Switcher + Station Switcher + Mode Toggle -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+        <!-- Multi-Industry Brand Switcher (Option B) -->
+        <div class="relative">
+          <label for="brand-select" class="sr-only">ইন্ডাস্ট্রি ও ব্র্যান্ড নির্বাচন করুন</label>
+          <select id="brand-select" onchange="handleBrandChange(this.value)" class="appearance-none bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-bold rounded-xl pl-2.5 pr-6 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+            <option value="gp" class="text-slate-900">📡 Telco: GP</option>
+            <option value="bkash" class="text-slate-900">💳 FinTech: bKash</option>
+            <option value="auto" class="text-slate-900">🏍️ Auto: MetroRide</option>
+            <option value="retail" class="text-slate-900">☕ Retail: Metro Brew</option>
+          </select>
+          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-amber-200">▼</span>
+        </div>
+
+        <!-- Station Switcher -->
+        <div class="relative">
+          <label for="station-select" class="sr-only">স্টেশন নির্বাচন করুন</label>
+          <select id="station-select" onchange="handleStationChange(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-semibold rounded-xl pl-2.5 pr-6 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-metro-mint">
+            <option value="farmgate" class="text-slate-900">📍 Farmgate</option>
+            <option value="motijheel" class="text-slate-900">📍 Motijheel</option>
+            <option value="agargaon" class="text-slate-900">📍 Agargaon</option>
+            <option value="karwanbazar" class="text-slate-900">📍 Karwan Bazar</option>
+            <option value="mirpur10" class="text-slate-900">📍 Mirpur-10</option>
+            <option value="uttara" class="text-slate-900">📍 Uttara North</option>
+          </select>
+          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-emerald-200">▼</span>
+        </div>
+
+        <!-- Passenger / Advertiser Mode Toggle -->
+        <div class="inline-flex bg-black/25 p-1 rounded-xl border border-white/10" role="tablist" aria-label="View mode">
+          <button id="mode-btn-passenger" onclick="setAppMode('passenger')" role="tab" aria-selected="true" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-metro-deep shadow-sm min-h-[34px]">
+            👤 Passenger
+          </button>
+          <button id="mode-btn-dashboard" onclick="setAppMode('dashboard')" role="tab" aria-selected="false" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-emerald-100 hover:text-white min-h-[34px] flex items-center gap-1">
+            📊 Dashboard
+            <span id="dash-badge" class="hidden w-2 h-2 rounded-full bg-metro-mint"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SMART WEBVIEW BANNER (Auto-surfaces ONLY in in-app webviews)          -->
+  <!-- ===================================================================== -->
+  <div id="webview-banner" class="hidden bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/70 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="text-xl leading-none mt-0.5">📷</span>
+        <div class="text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+          <p class="font-bold">Camera / AR-এর জন্য আসল browser লাগবে</p>
+          <p class="opacity-90 mt-0.5">In-app browser অনেক সময় camera ব্লক করে। Android-এ Chrome এবং iPhone-এ Safari ব্যবহার করুন।</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="open-chrome-link" href="#" class="pressable inline-flex items-center justify-center gap-1.5 bg-metro text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl min-h-[44px] shadow-sm hover:bg-metro-dark">
+          🌐 Chrome-এ খুলুন
+        </a>
+        <button onclick="document.getElementById('webview-banner').classList.add('hidden')" class="p-2 text-amber-800 dark:text-amber-200 text-lg leading-none" aria-label="Dismiss">×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 sm:py-7">
+
+    <!-- =================================================================== -->
+    <!-- PASSENGER VIEW WRAPPER                                              -->
+    <!-- =================================================================== -->
+    <div id="passenger-view">
+
+      <!-- ================================================================= -->
+      <!-- VIEW: HUB (Clean App-Like Experience Directory)                   -->
+      <!-- ================================================================= -->
+      <section id="view-hub" class="space-y-6 animate-rise-in">
+        <!-- Compact Executive Hero -->
+        <div id="hub-hero" class="brand-hero-bg relative overflow-hidden rounded-3xl text-white p-6 sm:p-8 shadow-xl transition-all duration-300">
+          <!-- Decorative Metro Line Motif -->
+          <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-metro-mint/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute right-6 bottom-6 opacity-15 text-7xl pointer-events-none select-none hidden sm:block">🚇</div>
+
+          <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-8 space-y-3">
+              <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+                <span class="w-2 h-2 rounded-full bg-metro-mint animate-pulse-dot"></span>
+                <span id="hub-hero-badge">GRAMEENPHONE × DHAKA METRO • INTERACTIVE DEMO</span>
+              </div>
+              <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
+                Scan করে <span class="text-metro-mint">অভিজ্ঞতা</span> নিন
+              </h1>
+              <p id="hub-hero-desc" class="text-sm sm:text-base text-emerald-50/90 max-w-2xl leading-relaxed">
+                স্টেশন পোস্টার বা স্ক্রিন ডোরের QR স্ক্যান করলেই অ্যাপ ইনস্টল ছাড়া যাত্রীর ফোনে খুলবে পূর্ণাঙ্গ ব্র্যান্ড অভিজ্ঞতা। উপরে ব্র্যান্ড ও স্টেশন বদলে যেকোনো ইন্ডাস্ট্রির জন্য লাইভ পিচ করুন।
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button onclick="navigateTo('offer')" class="pressable bg-gold hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base px-5 py-3 rounded-2xl shadow-lg min-h-[46px] flex items-center gap-2">
+                  🎟️ <span id="hub-primary-cta">স্টেশন অফার দেখুন</span>
+                </button>
+                <button onclick="setAppMode('dashboard')" class="pressable bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-semibold text-sm sm:text-base px-5 py-3 rounded-2xl min-h-[46px] flex items-center gap-2">
+                  📊 লাইভ ড্যাশবোর্ড দেখুন
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Context Card -->
+            <div class="md:col-span-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs text-emerald-100">
+                <span class="font-semibold">📍 বর্তমান স্টেশন</span>
+                <span id="hub-station-badge" class="bg-metro-mint/20 text-metro-mint font-bold px-2.5 py-0.5 rounded-full">Farmgate</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-black/20 rounded-xl p-2">
+                  <div class="text-lg font-bold leading-tight">1,248</div>
+                  <div class="text-[10px] text-emerald-100/80">Scans</div>
+                </div>
+                <div class="bg-black/20 rounded-xl p-2">
+                  <div id="hub-taps-count" class="text-lg font-bold leading-tight text-metro-mint">342</div>
+                  <div class="text-[10px] text-emerald-100/80">Engagements</div>
+                </div>
+                <div class="bg-black/20 rounded-xl p-2">
+                  <div id="hub-claims-count" class="text-lg font-bold leading-tight text-amber-300">89</div>
+                  <div class="text-[10px] text-emerald-100/80">Claims</div>
+                </div>
+              </div>
+              <p class="text-[11px] text-emerald-100/80 leading-snug">
+                আপনার এই সেশনের অ্যাকশন (<span id="hub-session-taps" class="font-bold text-white">0</span>) লাইভ কাউন্ট হচ্ছে। সব ডেটা ডেমো।
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Experience Cards Grid -->
+        <div>
+          <div class="flex items-end justify-between mb-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold">৫টি ব্র্যান্ড অভিজ্ঞতা</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">যেকোনো কার্ডে ট্যাপ করলে সরাসরি পূর্ণাঙ্গ স্ক্রিন খুলবে — ঠিক QR স্ক্যানের মতো।</p>
+            </div>
+            <button onclick="openQrModal('hub')" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-metro dark:text-metro-mint hover:underline">
+              📱 QR প্রিভিউ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Card 1: Film -->
+            <div class="group bg-white dark:bg-[#151e1b] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-metro/50 transition-all flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 font-bold text-lg">▶</span>
+                  <h3 class="text-lg font-bold leading-snug">১. ব্র্যান্ড ফিল্ম (Reels Ad)</h3>
+                  <p id="hub-card-film-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Grameenphone «স্বপ্ন যাবে বাড়ী» — ভার্টিক্যাল ইন্টারঅ্যাক্টিভ প্রিভিউ ও এক ট্যাপে YouTube-এ সম্পূর্ণ ফিল্ম।
+                  </p>
+                </div>
+                <button onclick="openQrModal('film')" class="shrink-0 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1" title="Enlarge QR Code">
+                  <div id="qr-mini-film" class="w-[68px] h-[68px] flex items-center justify-center"></div>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">Scan #film</span>
+                </button>
+              </div>
+              <button onclick="navigateTo('film')" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-semibold text-sm py-3 px-4 rounded-xl min-h-[44px] flex items-center justify-center gap-2">
+                <span>ফিল্ম অভিজ্ঞতা দেখুন</span> <span>→</span>
+              </button>
+            </div>
+
+            <!-- Card 2: Selfie + Scratch -->
+            <div class="group bg-white dark:bg-[#151e1b] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-metro/50 transition-all flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/50 text-gp font-bold text-lg">📸</span>
+                  <h3 class="text-lg font-bold leading-snug">২. ফটো বুথ + Scratch & Win</h3>
+                  <p id="hub-card-selfie-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    ৩টি ব্র্যান্ডেড ফ্রেম, স্টিকার ও ছবি ডাউনলোড (Lite)। সাথে আঙুল ঘষে পুরস্কার জেতার স্ক্র্যাচ কার্ড গেম।
+                  </p>
+                </div>
+                <button onclick="openQrModal('selfie')" class="shrink-0 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1" title="Enlarge QR Code">
+                  <div id="qr-mini-selfie" class="w-[68px] h-[68px] flex items-center justify-center"></div>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">Scan #selfie</span>
+                </button>
+              </div>
+              <button onclick="navigateTo('selfie')" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-semibold text-sm py-3 px-4 rounded-xl min-h-[44px] flex items-center justify-center gap-2">
+                <span>সেলফি ও গেম খুলুন</span> <span>→</span>
+              </button>
+            </div>
+
+            <!-- Card 3: Instant Offer -->
+            <div class="group bg-white dark:bg-[#151e1b] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-metro/50 transition-all flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-metro dark:text-metro-mint font-bold text-lg">🎟️</span>
+                  <h3 class="text-lg font-bold leading-snug">৩. ইনস্ট্যান্ট স্টেশন পাস</h3>
+                  <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span id="hub-card-offer-desc">ওয়ালেট-স্টাইল কুপন, লাইভ কাউন্টডাউন</span> — আপনার <span class="dynamic-station-name font-semibold text-metro dark:text-metro-mint">Farmgate</span> স্টেশনের কাছের দোকান।
+                  </p>
+                </div>
+                <button onclick="openQrModal('offer')" class="shrink-0 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1" title="Enlarge QR Code">
+                  <div id="qr-mini-offer" class="w-[68px] h-[68px] flex items-center justify-center"></div>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">Scan #offer</span>
+                </button>
+              </div>
+              <button onclick="navigateTo('offer')" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-semibold text-sm py-3 px-4 rounded-xl min-h-[44px] flex items-center justify-center gap-2">
+                <span>কুপন পাস খুলুন</span> <span>→</span>
+              </button>
+            </div>
+
+            <!-- Card 4: Contest -->
+            <div class="group bg-white dark:bg-[#151e1b] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-metro/50 transition-all flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 font-bold text-lg">🏆</span>
+                  <h3 class="text-lg font-bold leading-snug">৪. ১৫-সেকেন্ড কনটেস্ট</h3>
+                  <p id="hub-card-contest-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    নাম ও নম্বর দিলেই গোল্ডেন মেট্রো টিকিট এবং লাইভ সিমুলেটেড SMS কনফার্মেশন প্রিভিউ।
+                  </p>
+                </div>
+                <button onclick="openQrModal('contest')" class="shrink-0 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1" title="Enlarge QR Code">
+                  <div id="qr-mini-contest" class="w-[68px] h-[68px] flex items-center justify-center"></div>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">Scan #contest</span>
+                </button>
+              </div>
+              <button onclick="navigateTo('contest')" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-semibold text-sm py-3 px-4 rounded-xl min-h-[44px] flex items-center justify-center gap-2">
+                <span>কনটেস্ট এন্ট্রি দিন</span> <span>→</span>
+              </button>
+            </div>
+
+            <!-- Card 5: AR Product Placement -->
+            <div class="group bg-white dark:bg-[#151e1b] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-lg hover:border-metro/50 transition-all flex flex-col justify-between gap-4 sm:col-span-2 lg:col-span-2">
+              <div class="flex items-start justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                  <div class="flex items-center gap-2.5">
+                    <span id="hub-card-ar-icon" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-metro dark:text-metro-mint font-bold text-lg">📡</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-metro-dark dark:text-metro-mint">Camera + Virtual Room</span>
+                  </div>
+                  <h3 id="hub-card-ar-title" class="text-lg font-bold leading-snug">৫. AR প্রোডাক্ট প্লেসমেন্ট — GP 5G রাউটার</h3>
+                  <p id="hub-card-ar-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    ক্যামেরা বা ভার্চুয়াল রুমে পণ্য বসান — টেনে সরান, জুম করুন, রং বদলান, হটস্পটে ট্যাপ করে দাম দেখুন ও বুক করুন। (2D Placement Demo)
+                  </p>
+                </div>
+                <button onclick="openQrModal('bike')" class="shrink-0 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm hover:scale-105 transition-transform flex flex-col items-center gap-1" title="Enlarge QR Code">
+                  <div id="qr-mini-bike" class="w-[68px] h-[68px] flex items-center justify-center"></div>
+                  <span class="text-[9px] font-bold text-slate-500 uppercase">Scan #bike</span>
+                </button>
+              </div>
+              <button onclick="navigateTo('bike')" class="pressable w-full sm:w-auto sm:self-start bg-metro hover:bg-metro-dark text-white font-semibold text-sm py-3 px-6 rounded-xl min-h-[44px] flex items-center justify-center gap-2">
+                <span>AR শোরুম চালু করুন</span> <span>→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- FOCUSED DEMO HEADER BAR (Shown when inside any of the 5 demos)    -->
+      <!-- ================================================================= -->
+      <div id="demo-nav-bar" class="hidden mb-5 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('hub')" class="pressable inline-flex items-center gap-2 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[44px] hover:border-metro">
+          <span>←</span> <span>সব ডেমো (Hub)</span>
+        </button>
+
+        <!-- Quick Demo Switcher Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button onclick="navigateTo('film')" data-pill="film" class="demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap">▶ Film</button>
+          <button onclick="navigateTo('selfie')" data-pill="selfie" class="demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap">📸 Selfie & Game</button>
+          <button onclick="navigateTo('offer')" data-pill="offer" class="demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap">🎟️ Offer</button>
+          <button onclick="navigateTo('contest')" data-pill="contest" class="demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap">🏆 Contest</button>
+          <button onclick="navigateTo('bike')" data-pill="bike" class="demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap">✨ AR Product</button>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- DEMO 1: VERTICAL INTERACTIVE BRAND FILM (#film)                   -->
+      <!-- ================================================================= -->
+      <section id="view-film" class="hidden max-w-md mx-auto space-y-4 animate-rise-in">
+        <!-- 9:16 Reels-Style Interactive Ad Player -->
+        <div class="brand-hero-bg relative rounded-3xl overflow-hidden shadow-2xl aspect-[9/15] max-h-[640px] w-full flex flex-col justify-between p-5 text-white border border-white/15">
+          <!-- Story Progress Bars -->
+          <div class="relative z-20 space-y-3">
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="h-1 bg-white/25 rounded-full overflow-hidden"><div id="reel-bar-0" class="h-full bg-white w-full transition-all duration-300"></div></div>
+              <div class="h-1 bg-white/25 rounded-full overflow-hidden"><div id="reel-bar-1" class="h-full bg-white w-0 transition-all duration-300"></div></div>
+              <div class="h-1 bg-white/25 rounded-full overflow-hidden"><div id="reel-bar-2" class="h-full bg-white w-0 transition-all duration-300"></div></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div id="film-avatar" class="w-9 h-9 rounded-full bg-gp flex items-center justify-center font-bold text-xs shadow-md">GP</div>
+                <div>
+                  <p id="film-brand-name" class="text-sm font-bold leading-tight">Grameenphone</p>
+                  <p class="text-[11px] text-emerald-100/90">Sponsored • MRT Line-6</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase bg-black/40 border border-white/20 px-2.5 py-1 rounded-full">Demo Ad</span>
+            </div>
+          </div>
+
+          <!-- Animated Visual Centerpiece (No iframe, 100% webview-safe) -->
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center text-center my-4">
+            <!-- Animated Dhaka Metro Skyline & Train SVG -->
+            <div class="w-full max-w-[300px] mb-5 relative overflow-hidden rounded-2xl bg-black/20 border border-white/10 p-4">
+              <svg viewBox="0 0 280 90" class="w-full h-24">
+                <!-- Glow -->
+                <circle cx="220" cy="24" r="18" fill="#7ef0b2" opacity="0.22"/>
+                <!-- Skyline silhouettes -->
+                <rect x="15" y="42" width="18" height="32" rx="2" fill="#0d5e46"/>
+                <rect x="38" y="28" width="22" height="46" rx="2" fill="#0a4f3b"/>
+                <rect x="66" y="38" width="16" height="36" rx="2" fill="#0d5e46"/>
+                <rect x="170" y="32" width="24" height="42" rx="2" fill="#0a4f3b"/>
+                <rect x="200" y="44" width="20" height="30" rx="2" fill="#0d5e46"/>
+                <rect x="228" y="24" width="26" height="50" rx="2" fill="#0a4f3b"/>
+                <!-- Viaduct track -->
+                <rect x="0" y="72" width="280" height="5" fill="#7ef0b2" opacity="0.6"/>
+                <!-- Animated Metro Train -->
+                <g class="animate-train">
+                  <rect x="0" y="54" width="110" height="17" rx="6" fill="#ffffff"/>
+                  <rect x="6" y="58" width="16" height="7" rx="1.5" fill="#00a9e0"/>
+                  <rect x="27" y="58" width="16" height="7" rx="1.5" fill="#00a9e0"/>
+                  <rect x="48" y="58" width="16" height="7" rx="1.5" fill="#00a9e0"/>
+                  <rect x="69" y="58" width="16" height="7" rx="1.5" fill="#00a9e0"/>
+                  <rect x="90" y="58" width="14" height="7" rx="2" fill="#006a4e"/>
+                  <rect x="0" y="67" width="110" height="2.5" fill="#006a4e"/>
+                </g>
+              </svg>
+              <p id="reel-caption" class="text-sm font-semibold text-metro-mint mt-2 min-h-[40px] flex items-center justify-center transition-opacity">
+                «স্বপ্ন যাবে বাড়ী» — মেট্রোর প্রতিটি যাত্রায় থাকুক প্রিয়জনের সাথে সংযোগ
+              </p>
+            </div>
+
+            <!-- Big Tactile YouTube Handoff Play Button -->
+            <a id="film-yt-link" href="https://www.youtube.com/watch?v=ciBnbRssHno" target="_blank" rel="noopener" onclick="logEvent('film_youtube_open', 'YouTube ব্র্যান্ড ফিল্ম ওপেন')" class="pressable group relative inline-flex flex-col items-center">
+              <div class="w-20 h-20 rounded-full bg-[#e62117] group-hover:scale-105 transition-transform flex items-center justify-center shadow-[0_0_35px_rgba(230,33,23,0.55)] border-4 border-white/25">
+                <span class="text-3xl ml-1 text-white">▶</span>
+              </div>
+              <span class="mt-3 text-base font-bold">YouTube-এ সম্পূর্ণ ফিল্ম দেখুন ↗</span>
+              <span class="text-xs text-emerald-200/80">YouTube অ্যাপ বা ব্রাউজারে খুলবে</span>
+            </a>
+          </div>
+
+          <!-- Interactive Bottom CTA Overlay -->
+          <div class="relative z-20 space-y-2.5">
+            <button onclick="navigateTo('offer')" class="pressable w-full bg-white text-metro-deep font-bold text-sm py-3.5 px-4 rounded-2xl shadow-lg flex items-center justify-between min-h-[48px]">
+              <span class="flex items-center gap-2"><span>🎁</span> <span id="film-cta-text">মেট্রো স্পেশাল কুপন নিন</span></span>
+              <span class="bg-metro text-white text-xs px-2.5 py-1 rounded-lg">Claim →</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-center text-slate-500 dark:text-slate-400 px-3">
+          নমুনা বিজ্ঞাপন: YouTube প্লেয়ার embed না করে সরাসরি অ্যাপে ওপেন হয়, যাতে কোনো webview-এ ভিডিও আটকে না যায়।
+        </p>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- DEMO 2: BRANDED PHOTO BOOTH + SCRATCH & WIN (#selfie)             -->
+      <!-- ================================================================= -->
+      <section id="view-selfie" class="hidden max-w-lg mx-auto space-y-4 animate-rise-in">
+        <!-- Sub-tabs: Photo Booth vs Scratch & Win -->
+        <div class="bg-white dark:bg-[#151e1b] p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-1.5 shadow-sm">
+          <button id="subtab-btn-booth" onclick="switchDemo2Tab('booth')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-metro text-white shadow-sm min-h-[44px]">
+            📸 ব্র্যান্ডেড সেলফি
+          </button>
+          <button id="subtab-btn-scratch" onclick="switchDemo2Tab('scratch')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]">
+            ✨ Scratch & Win গেম
+          </button>
+        </div>
+
+        <!-- TAB A: PHOTO BOOTH -->
+        <div id="demo2-booth" class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-bold">ব্র্যান্ডেড সেলফি বুথ</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Frame + Stickers (Lite Version — no face tracking)</p>
+            </div>
+            <span id="selfie-brand-badge" class="text-[11px] font-bold bg-sky-100 dark:bg-sky-900/50 text-gp-dark dark:text-sky-300 px-2.5 py-1 rounded-full">GP × Metro</span>
+          </div>
+
+          <!-- 4:5 Preview Stage -->
+          <div id="selfie-stage" class="relative w-full aspect-[4/5] max-h-[460px] mx-auto bg-slate-900 rounded-2xl overflow-hidden select-none shadow-inner">
+            <!-- Empty state -->
+            <div id="selfie-empty" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-slate-300 z-0">
+              <span class="text-5xl mb-2">📸</span>
+              <p class="font-bold text-white text-base">এখানে আপনার ছবি আসবে</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-[240px]">Camera চালু করুন, ছবি আপলোড করুন, অথবা নমুনা ছবি দিয়ে দেখুন</p>
+            </div>
+
+            <!-- Live Video -->
+            <video id="selfie-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover scale-x-[-1]"></video>
+            <!-- Captured / Uploaded / Sample Image -->
+            <img id="selfie-img" alt="Selfie preview" class="hidden absolute inset-0 w-full h-full object-cover">
+
+            <!-- Stickers Layer -->
+            <div id="selfie-stickers-layer" class="absolute inset-0 pointer-events-none z-10"></div>
+
+            <!-- Dynamic Branded Frame Overlay (pointer-events-none) -->
+            <div id="selfie-frame-overlay" class="absolute inset-0 pointer-events-none z-20 border-[10px] border-gp flex flex-col justify-between transition-colors">
+              <div id="frame-top-bar" class="bg-gp text-white px-3 py-2 flex items-center justify-between text-xs font-bold">
+                <span id="frame-top-brand">grameenphone</span>
+                <span>ঢাকা মেট্রো • Line-6</span>
+              </div>
+              <div id="frame-bottom-bar" class="bg-black/65 backdrop-blur-sm text-white px-3 py-2.5 text-center">
+                <p id="frame-bottom-title" class="text-sm font-bold leading-tight">আমি মেট্রোতে! • Scan • Snap • Share</p>
+                <p id="frame-bottom-sub" class="text-[10px] text-slate-200 mt-0.5">Demo frame — Grameenphone × Dhaka Metro</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Selectable Frames -->
+          <div class="space-y-1.5">
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-400">ফ্রেম বেছে নিন:</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="selectSelfieFrame('gp')" id="frame-btn-gp" class="pressable text-xs font-bold py-2.5 px-2 rounded-xl border-2 border-gp bg-sky-50 dark:bg-sky-950/40 text-gp-dark dark:text-sky-300 min-h-[44px]">GP Line-6</button>
+              <button onclick="selectSelfieFrame('metro')" id="frame-btn-metro" class="pressable text-xs font-bold py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 min-h-[44px]">স্বপ্ন যাবে বাড়ী</button>
+              <button onclick="selectSelfieFrame('gold')" id="frame-btn-gold" class="pressable text-xs font-bold py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 min-h-[44px]">Dhaka Express</button>
+            </div>
+          </div>
+
+          <!-- Stickers -->
+          <div id="selfie-stickers-bar" class="flex flex-wrap items-center gap-2">
+            <button onclick="addSelfieSticker('🚇 মেট্রো রাইডার')" class="pressable text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-3 py-2 rounded-xl min-h-[40px]">🚇 মেট্রো রাইডার</button>
+            <button onclick="addSelfieSticker('💚 GP অফার')" class="pressable text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-3 py-2 rounded-xl min-h-[40px]">💚 GP অফার</button>
+            <button onclick="addSelfieSticker('⭐ Line-6')" class="pressable text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-3 py-2 rounded-xl min-h-[40px]">⭐ Line-6</button>
+            <button onclick="clearSelfieStickers()" class="pressable text-xs font-semibold text-red-600 dark:text-red-400 px-2.5 py-2 rounded-xl min-h-[40px]">✕ সরান</button>
+          </div>
+
+          <!-- Camera / Capture / Download Controls -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-selfie-cam" onclick="startSelfieCamera()" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-sm py-3 px-3 rounded-xl min-h-[46px] flex items-center justify-center gap-1.5">
+              <span>📷</span> <span>Camera চালু করুন</span>
+            </button>
+            <button id="btn-selfie-snap" onclick="captureSelfieFrame()" disabled class="pressable bg-gp disabled:opacity-40 text-white font-bold text-sm py-3 px-3 rounded-xl min-h-[46px]">
+              📸 ছবি তুলুন
+            </button>
+          </div>
+
+          <!-- Camera Diagnosis Box (Hidden unless error) -->
+          <div id="selfie-cam-error" class="hidden"></div>
+
+          <!-- Fallbacks: Real File Upload + Sample Photo + Download -->
+          <div class="bg-slate-50 dark:bg-[#101815] border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div>
+              <label for="selfie-upload" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">⬆ ছবি আপলোড — Upload a photo</label>
+              <input id="selfie-upload" type="file" accept="image/*" onchange="handleSelfieUpload(event)" class="file-input-styled w-full text-xs text-slate-600 dark:text-slate-300">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="loadSampleSelfie()" class="pressable bg-white dark:bg-[#192420] border border-slate-200 dark:border-slate-700 font-semibold text-xs py-2.5 px-3 rounded-xl min-h-[44px]">
+                🖼️ নমুনা ছবি ব্যবহার করুন
+              </button>
+              <button id="btn-selfie-download" onclick="downloadSelfieComposite()" disabled class="pressable bg-slate-900 dark:bg-white text-white dark:text-slate-950 disabled:opacity-40 font-bold text-xs py-2.5 px-3 rounded-xl min-h-[44px]">
+                ⬇ Download / Share
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            🔒 প্রাইভেসি: আপনার ক্যামেরা ও ছবি শুধু আপনার ফোনেই থাকে — কোথাও আপলোড বা সংরক্ষণ করা হয় না।
+          </p>
+        </div>
+
+        <!-- TAB B: METRO SCRATCH & WIN CARD -->
+        <div id="demo2-scratch" class="hidden bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4 text-center">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-metro dark:text-metro-mint">৩ মিনিটের অপেক্ষায় মজার গেম</span>
+            <h2 class="text-2xl font-bold mt-0.5">মেট্রো Scratch & Win</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">নিচের কার্ডে আঙুল বা মাউস ঘষে আপনার ডেমো পুরস্কার দেখুন!</p>
+          </div>
+
+          <!-- Interactive Scratch Canvas Card -->
+          <div class="relative w-full max-w-[320px] h-48 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-dashed border-metro/40 select-none bg-gradient-to-br from-emerald-50 to-amber-50 dark:from-emerald-950 dark:to-slate-900 flex flex-col items-center justify-center p-4">
+            <div class="text-4xl mb-1" id="scratch-prize-icon">🎁</div>
+            <div class="text-lg font-extrabold text-metro-dark dark:text-metro-mint" id="scratch-prize-title">2GB Metro Bonus</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">(Demo — আসল পুরস্কার নয়)</div>
+            <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full cursor-pointer" style="touch-action: none;"></canvas>
+          </div>
+
+          <div id="scratch-status" class="text-sm font-semibold text-slate-600 dark:text-slate-300 min-h-[24px]">
+            👆 কার্ডের ওপর ঘষুন...
+          </div>
+
+          <div class="flex items-center justify-center gap-2.5">
+            <button onclick="resetScratchCard()" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-sm px-5 py-3 rounded-xl min-h-[44px]">
+              🔄 নতুন কার্ড নিন
+            </button>
+            <button onclick="revealScratchInstantly()" class="pressable bg-slate-100 dark:bg-slate-800 font-semibold text-sm px-4 py-3 rounded-xl min-h-[44px]">
+              এক ট্যাপে দেখুন
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- DEMO 3: HYPER-LOCAL STATION WALLET PASS (#offer)                  -->
+      <!-- ================================================================= -->
+      <section id="view-offer" class="hidden max-w-md mx-auto space-y-5 animate-rise-in">
+        <!-- Digital Wallet Pass Card -->
+        <div id="offer-pass-card" class="brand-pass-bg relative rounded-3xl overflow-hidden shadow-2xl text-white transition-all duration-300">
+          <!-- Top Pass Header -->
+          <div class="p-5 pb-4 flex items-center justify-between border-b border-white/15">
+            <div>
+              <span id="offer-brand-eyebrow" class="text-[11px] font-bold uppercase tracking-wider text-metro-mint">grameenphone • মেট্রো স্পেশাল</span>
+              <h2 id="offer-headline" class="text-2xl font-bold mt-0.5">৳৫০ ইনস্ট্যান্ট ছাড়</h2>
+            </div>
+            <div class="text-right bg-black/25 px-3 py-1.5 rounded-xl border border-white/10">
+              <div class="text-[10px] text-emerald-200">শেষ হতে বাকি</div>
+              <div id="offer-countdown" class="font-mono font-bold text-sm text-amber-300">02:00:00</div>
+            </div>
+          </div>
+
+          <!-- Perforated Divider -->
+          <div class="relative py-2">
+            <div class="ticket-notch-left bg-[#f4f7f5] dark:bg-[#0b110f]"></div>
+            <div class="ticket-notch-right bg-[#f4f7f5] dark:bg-[#0b110f]"></div>
+            <div class="border-t-2 border-dashed border-white/25 mx-4"></div>
+          </div>
+
+          <!-- Coupon Reveal & Claim Area -->
+          <div class="p-5 pt-3 space-y-4">
+            <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed">
+              <span id="offer-desc-text">যেকোনো GP রিচার্জ বা ডেটা প্যাকে স্পেশাল মেট্রো ডিসকাউন্ট</span> — <strong class="dynamic-station-name underline">Farmgate</strong> স্টেশন থেকে বেরিয়েই পাশের দোকানে দেখান। (Simulated Demo)
+            </p>
+
+            <!-- Coupon Box -->
+            <div class="bg-black/25 border border-white/20 rounded-2xl p-4 text-center space-y-2">
+              <div id="coupon-code-display" class="font-mono text-2xl sm:text-3xl font-extrabold tracking-[0.12em] text-amber-300">
+                •••• ••••
+              </div>
+              <!-- Simulated Barcode (shown after reveal) -->
+              <div id="coupon-barcode" class="hidden pt-1 flex flex-col items-center">
+                <svg viewBox="0 0 220 36" class="w-48 h-9 bg-white rounded-md p-1">
+                  <g fill="#101613">
+                    <rect x="8" y="2" width="3" height="32"/><rect x="14" y="2" width="1.5" height="32"/>
+                    <rect x="19" y="2" width="4" height="32"/><rect x="27" y="2" width="2" height="32"/>
+                    <rect x="33" y="2" width="5" height="32"/><rect x="42" y="2" width="1.5" height="32"/>
+                    <rect x="48" y="2" width="3" height="32"/><rect x="55" y="2" width="2" height="32"/>
+                    <rect x="61" y="2" width="4.5" height="32"/><rect x="70" y="2" width="2" height="32"/>
+                    <rect x="76" y="2" width="1.5" height="32"/><rect x="82" y="2" width="4" height="32"/>
+                    <rect x="90" y="2" width="3" height="32"/><rect x="97" y="2" width="1.5" height="32"/>
+                    <rect x="103" y="2" width="5" height="32"/><rect x="112" y="2" width="2" height="32"/>
+                    <rect x="118" y="2" width="3" height="32"/><rect x="125" y="2" width="4" height="32"/>
+                    <rect x="133" y="2" width="1.5" height="32"/><rect x="139" y="2" width="3" height="32"/>
+                    <rect x="146" y="2" width="2" height="32"/><rect x="152" y="2" width="5" height="32"/>
+                    <rect x="161" y="2" width="2" height="32"/><rect x="167" y="2" width="3.5" height="32"/>
+                    <rect x="175" y="2" width="1.5" height="32"/><rect x="181" y="2" width="4" height="32"/>
+                    <rect x="189" y="2" width="2" height="32"/><rect x="196" y="2" width="4" height="32"/>
+                    <rect x="204" y="2" width="2" height="32"/><rect x="209" y="2" width="3" height="32"/>
+                  </g>
+                </svg>
+                <span class="text-[10px] text-emerald-100/80 mt-1">দোকানদারকে এই কোডটি দেখান (Demo)</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-reveal-coupon" onclick="revealCoupon()" class="pressable bg-gold hover:bg-amber-400 text-slate-950 font-bold text-sm py-3 px-3 rounded-xl min-h-[46px] shadow-md">
+                🎟️ কুপন দেখুন
+              </button>
+              <button id="btn-claim-coupon" onclick="claimCoupon()" disabled class="pressable bg-white text-metro-deep disabled:opacity-45 font-bold text-sm py-3 px-3 rounded-xl min-h-[46px] shadow-md">
+                Claim করুন
+              </button>
+            </div>
+            <p id="coupon-claim-msg" class="hidden text-center text-xs font-bold text-metro-mint animate-pop-in">
+              ✓ Coupon claimed (simulated) — ড্যাশবোর্ডে কাউন্ট যোগ হয়েছে!
+            </p>
+          </div>
+        </div>
+
+        <!-- Station-Aware Nearest Outlets -->
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">কাছের দোকান — <span class="dynamic-station-name text-metro dark:text-metro-mint">Farmgate</span></h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">উপরের স্টেশন বদলালে দোকানের তালিকা অটো-আপডেট হবে</p>
+            </div>
+            <span class="text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-metro dark:text-metro-mint px-2.5 py-1 rounded-full">📍 Live Context</span>
+          </div>
+          <div id="nearest-stores-list" class="space-y-2.5">
+            <!-- Populated dynamically by JS based on selected station -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- DEMO 4: 15-SECOND CONTEST + GOLDEN TICKET + SMS (#contest)        -->
+      <!-- ================================================================= -->
+      <section id="view-contest" class="hidden max-w-md mx-auto animate-rise-in">
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="contest-eyebrow" class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Grameenphone Metro Mega Contest</span>
+              <h2 id="contest-title" class="text-2xl font-bold mt-0.5">১৫ সেকেন্ডে এন্ট্রি দিন</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">নাম ও মোবাইল নম্বর দিলেই গোল্ডেন টিকিট ও SMS প্রিভিউ।</p>
+            </div>
+            <span class="text-3xl">🏆</span>
+          </div>
+
+          <!-- Form -->
+          <form id="contest-form" onsubmit="handleContestSubmit(event)" novalidate class="space-y-4">
+            <div>
+              <label for="contest-name" class="block text-xs font-bold mb-1.5">আপনার নাম / Your name</label>
+              <input id="contest-name" type="text" autocomplete="name" placeholder="e.g. Rahim Uddin" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 min-h-[46px] focus:outline-none focus:ring-2 focus:ring-metro">
+            </div>
+
+            <div>
+              <label for="contest-phone" class="block text-xs font-bold mb-1.5">মোবাইল নম্বর / Mobile number</label>
+              <input id="contest-phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 min-h-[46px] focus:outline-none focus:ring-2 focus:ring-metro">
+            </div>
+
+            <div>
+              <label for="contest-station" class="block text-xs font-bold mb-1.5">স্টেশন / Station (Auto-filled)</label>
+              <input id="contest-station" type="text" placeholder="Farmgate / Agargaon / Motijheel" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 min-h-[46px] focus:outline-none focus:ring-2 focus:ring-metro">
+            </div>
+
+            <div id="contest-error" class="hidden text-sm font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl px-3.5 py-2.5"></div>
+
+            <button type="submit" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-bold text-base py-3.5 px-4 rounded-2xl shadow-md min-h-[50px]">
+              🏆 এন্ট্রি দিন — Enter Contest
+            </button>
+
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+              Demo only: এই ফর্ম কোনো তথ্য সংরক্ষণ বা পাঠায় না। লাইভ ভার্সনে SMS / WhatsApp-এ নিশ্চিতকরণ যাবে।
+            </p>
+          </form>
+
+          <!-- Success: Golden Metro Ticket -->
+          <div id="contest-success" class="hidden animate-pop-in space-y-4">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-950 p-5 shadow-xl border border-amber-200">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-widest bg-slate-950/10 px-2.5 py-1 rounded-full">GOLDEN METRO TICKET</span>
+                <span class="text-xl">✅</span>
+              </div>
+              <h3 class="text-xl font-extrabold mt-3">এন্ট্রি সম্পন্ন হয়েছে!</h3>
+              <p class="text-xs font-semibold opacity-80 mt-0.5">ধন্যবাদ <span id="contest-success-name"></span> • <span id="contest-success-station"></span></p>
+              <div class="mt-4 bg-white/85 backdrop-blur-sm rounded-xl p-3 text-center">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Demo Entry ID</div>
+                <div id="contest-entry-id" class="font-mono text-2xl font-extrabold tracking-wider text-metro-deep">GP-2026-000000</div>
+              </div>
+              <p class="text-[11px] font-medium mt-3 opacity-85">
+                এটি একটি simulated ID — আসল কনটেস্ট নয়। উপরে সিমুলেটেড SMS প্রিভিউ দেখুন।
+              </p>
+            </div>
+            <button onclick="resetContestForm()" class="pressable w-full bg-slate-100 dark:bg-slate-800 font-bold text-sm py-3 rounded-xl min-h-[46px]">
+              আরেকটি ডেমো এন্ট্রি দিন
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- DEMO 5: AR PRODUCT PLACEMENT SHOWROOM (#bike)                     -->
+      <!-- ================================================================= -->
+      <section id="view-bike" class="hidden max-w-xl mx-auto space-y-4 animate-rise-in">
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-metro dark:text-metro-mint">AR Showroom Preview</span>
+              <h2 id="ar-heading" class="text-xl font-bold">ক্যামেরায় পণ্য দাঁড় করান 📡</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">2D Camera Placement Demo (Live uses full 3D AR). উপরে ব্র্যান্ড বদলালে পণ্যের মডেলও বদলে যাবে।</p>
+            </div>
+          </div>
+
+          <!-- Interactive AR Stage -->
+          <div id="ar-stage" class="relative w-full aspect-[4/5] sm:aspect-[16/11] max-h-[520px] bg-slate-950 rounded-2xl overflow-hidden select-none shadow-inner" style="touch-action: none;">
+            <!-- Empty state -->
+            <div id="ar-empty" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-slate-300 z-10">
+              <span id="ar-empty-icon" class="text-5xl mb-2">📡</span>
+              <p class="font-bold text-white text-base">পণ্যটি এখানে দাঁড়াবে</p>
+              <p class="text-xs text-slate-400 mt-1 max-w-[260px]">Camera চালু করুন — অথবা camera ছাড়াই Virtual Room-এ পুরো ডেমোটা চালান</p>
+            </div>
+
+            <!-- Live Rear Camera Video -->
+            <video id="ar-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+
+            <!-- Virtual Room Backdrop (Procedural Dhaka Metro Showroom SVG) -->
+            <div id="ar-virtual-room" class="hidden absolute inset-0 w-full h-full">
+              <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                <defs>
+                  <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e8f1ee"/>
+                    <stop offset="100%" stop-color="#cfe0da"/>
+                  </linearGradient>
+                  <linearGradient id="roomFloor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9cb0a9"/>
+                    <stop offset="100%" stop-color="#60736d"/>
+                  </linearGradient>
+                </defs>
+                <!-- Wall -->
+                <rect x="0" y="0" width="800" height="370" fill="url(#roomWall)"/>
+                <!-- Metro Concourse Pillars & Branding -->
+                <rect x="70" y="40" width="60" height="330" fill="#d8e6e1"/>
+                <rect x="670" y="40" width="60" height="330" fill="#d8e6e1"/>
+                <rect x="230" y="65" width="340" height="120" rx="14" fill="#073f2e"/>
+                <text x="400" y="118" text-anchor="middle" fill="#7ef0b2" font-size="22" font-weight="700" font-family="sans-serif">DHAKA METRO • MRT LINE-6</text>
+                <text x="400" y="150" text-anchor="middle" fill="#ffffff" font-size="14" font-family="sans-serif" opacity="0.85">VIRTUAL SHOWROOM CONCOURSE</text>
+                <!-- Floor -->
+                <polygon points="0,370 800,370 800,600 0,600" fill="url(#roomFloor)"/>
+                <!-- Perspective Floor Grid -->
+                <line x1="0" y1="430" x2="800" y2="430" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+                <line x1="0" y1="505" x2="800" y2="505" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+                <line x1="400" y1="370" x2="400" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+                <line x1="250" y1="370" x2="100" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+                <line x1="550" y1="370" x2="700" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <!-- Mode Tag Top-Left -->
+            <div id="ar-mode-tag" class="absolute top-3 left-3 z-30 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/15">
+              VIRTUAL ROOM — camera off
+            </div>
+
+            <!-- Product + Shadow Draggable Container -->
+            <div id="ar-bike-wrapper" class="hidden absolute z-20 cursor-grab active:cursor-grabbing bike-bob" style="left: 50%; top: 88%; width: 72%; transform: translate(-50%, -100%);">
+              <!-- Ground Shadow -->
+              <div id="ar-bike-shadow" class="absolute left-1/2 -translate-x-1/2 bottom-[-4%] w-[86%] h-[14%] rounded-full bg-black/45 blur-md pointer-events-none"></div>
+
+              <!-- Dynamic Industry Product SVG Container -->
+              <div id="ar-product-visual" class="w-full h-auto"></div>
+
+              <!-- Interactive Glowing Hotspot (Tap for Specs & Price) -->
+              <button type="button" onclick="toggleBikeProductPanel(true)" aria-label="Show product details" class="hotspot-pulse absolute top-[34%] left-[58%] w-8 h-8 rounded-full bg-gold text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-lg border-2 border-white">
+                ৳
+              </button>
+            </div>
+
+            <!-- Floating Glassmorphic Controls Overlay (Shown when active) -->
+            <div id="ar-floating-controls" class="hidden absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between gap-2 bg-black/55 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2 text-white">
+              <!-- Dynamic Color Swatches -->
+              <div id="ar-swatches-bar" class="flex items-center gap-2"></div>
+              <!-- Size / Flip / Reset -->
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustBikeSize(-8)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">−</button>
+                <button onclick="adjustBikeSize(8)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">＋</button>
+                <button onclick="flipBike()" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">⟳ Flip</button>
+                <button onclick="resetBikeTransform()" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">↺</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Stage Controls -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-ar-cam" onclick="startArCamera()" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-xs sm:text-sm py-3 px-2 rounded-xl min-h-[46px] flex items-center justify-center gap-1">
+              <span>📷</span> <span>Camera</span>
+            </button>
+            <button onclick="startArVirtualRoom()" class="pressable bg-slate-900 dark:bg-emerald-900 text-white font-bold text-xs sm:text-sm py-3 px-2 rounded-xl min-h-[46px] flex items-center justify-center gap-1">
+              <span>🏢</span> <span>Virtual Room</span>
+            </button>
+            <button id="btn-ar-snap" onclick="snapArPhoto()" disabled class="pressable bg-gold disabled:opacity-40 text-slate-950 font-bold text-xs sm:text-sm py-3 px-2 rounded-xl min-h-[46px] flex items-center justify-center gap-1">
+              <span>📸</span> <span>Snap</span>
+            </button>
+          </div>
+
+          <!-- AR Camera Error Box -->
+          <div id="ar-cam-error" class="hidden"></div>
+
+          <!-- Hint bar -->
+          <p class="text-[11px] text-center text-slate-500 dark:text-slate-400">
+            👆 পণ্যটি টেনে সরান • দুই আঙুলে pinch বা −/＋ এ বড়-ছোট করুন • <strong>৳ হটস্পটে ট্যাপ</strong> করে দাম ও বুকিং দেখুন
+          </p>
+
+          <!-- Product Details & Booking Sheet (Hidden until product/hotspot tapped) -->
+          <div id="ar-product-panel" class="hidden animate-pop-in bg-emerald-50/70 dark:bg-[#10211a] border border-emerald-200 dark:border-emerald-900 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="ar-prod-tag" class="text-[10px] font-bold uppercase text-metro dark:text-metro-mint">Demo Product • Grameenphone</span>
+                <h3 id="ar-prod-name" class="text-lg font-bold">GP 5G Home Router Pro</h3>
+                <div id="ar-prod-price" class="text-2xl font-extrabold text-metro dark:text-metro-mint mt-0.5">৳8,500</div>
+              </div>
+              <button onclick="toggleBikeProductPanel(false)" class="text-slate-400 hover:text-slate-600 text-xl leading-none p-1">×</button>
+            </div>
+
+            <div id="ar-prod-chips" class="flex flex-wrap gap-1.5 text-xs font-semibold"></div>
+
+            <!-- Booking Form -->
+            <form id="ride-form" onsubmit="handleRideSubmit(event)" novalidate class="space-y-3 pt-2 border-t border-emerald-200 dark:border-emerald-800/70">
+              <p id="ar-form-title" class="text-xs font-bold">হোম ডেমো বুক করুন (Demo):</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="ride-name" type="text" placeholder="আপনার নাম" class="w-full bg-white dark:bg-[#151e1b] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 min-h-[44px]">
+                <input id="ride-phone" type="tel" placeholder="01XXXXXXXXX" class="w-full bg-white dark:bg-[#151e1b] border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 min-h-[44px]">
+              </div>
+              <div id="ride-error" class="hidden text-xs font-semibold text-red-600 dark:text-red-400"></div>
+              <button id="ar-form-submit" type="submit" class="pressable w-full bg-metro hover:bg-metro-dark text-white font-bold text-sm py-3 rounded-xl min-h-[46px]">
+                📡 ডেমো বুক করুন — Book (Demo)
+              </button>
+            </form>
+
+            <div id="ride-success" class="hidden animate-pop-in bg-white dark:bg-[#151e1b] rounded-xl p-4 text-center space-y-1.5 border border-emerald-300 dark:border-emerald-800">
+              <div class="text-2xl">✅</div>
+              <div id="ar-success-title" class="font-bold text-metro-dark dark:text-metro-mint">বুকিং সম্পন্ন হয়েছে! (Demo)</div>
+              <div id="ride-booking-id" class="font-mono text-lg font-extrabold">TR-2026-000000</div>
+              <p id="ar-success-loc" class="text-xs text-slate-600 dark:text-slate-300">আউটলেট: <span class="dynamic-station-name font-semibold">Farmgate</span> Demo Hub • আগামীকাল সকাল ১১টা</p>
+              <button onclick="resetRideForm()" class="text-xs font-bold text-metro dark:text-metro-mint underline pt-1">আবার বুক করুন</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ADVERTISER DASHBOARD VIEW (The Commercial Deal-Closer)              -->
+    <!-- =================================================================== -->
+    <section id="dashboard-view" class="hidden space-y-6 animate-rise-in">
+      <!-- Executive Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-metro dark:text-metro-mint">
+            <span class="w-2 h-2 rounded-full bg-metro-mid animate-pulse-dot"></span>
+            Live Campaign Telemetry (Simulated)
+          </div>
+          <h2 class="text-2xl font-bold mt-0.5">Advertiser Analytics Dashboard</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Campaign: <strong id="dash-campaign-name">Grameenphone MRT Line-6 Q4</strong> • আপনি Passenger View-এ যে অ্যাকশন নিয়েছেন, তা এখানে লাইভ আপডেট হচ্ছে।
+          </p>
+        </div>
+        <button onclick="setAppMode('passenger')" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl min-h-[44px] self-start sm:self-center">
+          ← Passenger View-এ ফিরুন
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total QR Scans</div>
+          <div class="text-2xl sm:text-3xl font-extrabold mt-1">1,248</div>
+          <div class="text-[11px] font-semibold text-emerald-600 dark:text-metro-mint mt-1">↑ +18% vs last week</div>
+        </div>
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Active Engagements</div>
+          <div id="dash-taps" class="text-2xl sm:text-3xl font-extrabold mt-1 text-metro dark:text-metro-mint">342</div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-1">+<span id="dash-session-taps">0</span> in your session</div>
+        </div>
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Claims & Leads</div>
+          <div id="dash-claims" class="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">89</div>
+          <div class="text-[11px] font-semibold text-slate-500 mt-1">Coupons + Contest + Bookings</div>
+        </div>
+        <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Engagement → Lead</div>
+          <div id="dash-conv-rate" class="text-2xl sm:text-3xl font-extrabold mt-1 text-gp">26.0%</div>
+          <div class="text-[11px] font-semibold text-emerald-600 dark:text-metro-mint mt-1">High-intent commuter traffic</div>
+        </div>
+      </div>
+
+      <!-- Two-Column Charts & Live Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Station Performance Bar Chart -->
+        <div class="lg:col-span-7 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">MRT Line-6 Station Performance</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">স্ক্যান ও এনগেজমেন্ট অনুযায়ী শীর্ষ ৬ স্টেশন</p>
+            </div>
+            <span class="text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950 text-metro dark:text-metro-mint px-2.5 py-1 rounded-full">Simulated</span>
+          </div>
+          <div id="dash-station-bars" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Live Session Activity Feed -->
+        <div class="lg:col-span-5 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold">Live Session Activity</h3>
+              <span class="text-[11px] font-bold text-metro dark:text-metro-mint">Real-time (Tab)</span>
+            </div>
+            <div id="dash-activity-feed" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <div class="text-xs text-slate-400 italic py-4 text-center">
+                Passenger View-এ যেকোনো ডেমো ব্যবহার করলে এখানে লাইভ লগ দেখাবে।
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversion Funnel Mini -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Conversion Funnel</div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center gap-2"><span class="w-24 text-slate-500">QR Scans</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden"><div class="bg-metro-deep dark:bg-metro-mid h-full w-full rounded-full"></div></div><span class="w-10 text-right font-bold">1,248</span></div>
+              <div class="flex items-center gap-2"><span class="w-24 text-slate-500">Page Opens</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden"><div class="bg-metro h-full w-[96%] rounded-full"></div></div><span class="w-10 text-right font-bold">1,198</span></div>
+              <div class="flex items-center gap-2"><span class="w-24 text-slate-500">Engagements</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden"><div id="funnel-eng-bar" class="bg-gp h-full w-[28%] rounded-full transition-all"></div></div><span id="funnel-eng-val" class="w-10 text-right font-bold">342</span></div>
+              <div class="flex items-center gap-2"><span class="w-24 text-slate-500">Leads / Claims</span><div class="flex-1 bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden"><div id="funnel-lead-bar" class="bg-gold h-full w-[9%] rounded-full transition-all"></div></div><span id="funnel-lead-val" class="w-10 text-right font-bold">89</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Campaign ROI Estimator -->
+      <div class="bg-gradient-to-br from-metro-deep to-metro text-white rounded-3xl p-5 sm:p-6 shadow-lg space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-metro-mint">Pitch Tool • Media Planning</span>
+            <h3 class="text-xl font-bold">Interactive Campaign Reach Estimator</h3>
+          </div>
+          <div class="bg-white/15 px-3.5 py-1.5 rounded-xl text-sm font-bold">
+            <span id="roi-screens-val">40</span> Station Screens / Posters
+          </div>
+        </div>
+
+        <input id="roi-slider" type="range" min="10" max="120" step="10" value="40" oninput="updateRoiEstimator(this.value)" class="w-full accent-gold cursor-pointer h-2 rounded-lg">
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-black/20 rounded-2xl p-3">
+            <div id="roi-scans" class="text-lg sm:text-2xl font-extrabold text-metro-mint">48,000</div>
+            <div class="text-[11px] text-emerald-100/80">Est. Monthly Scans</div>
+          </div>
+          <div class="bg-black/20 rounded-2xl p-3">
+            <div id="roi-leads" class="text-lg sm:text-2xl font-extrabold text-amber-300">3,360</div>
+            <div class="text-[11px] text-emerald-100/80">Est. Monthly Leads</div>
+          </div>
+          <div class="bg-black/20 rounded-2xl p-3">
+            <div id="roi-cpl" class="text-lg sm:text-2xl font-extrabold text-white">৳38</div>
+            <div class="text-[11px] text-emerald-100/80">Est. Cost / Lead</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- QR CODE MODAL (Real scannable QR for live pitch / poster scanning)    -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
+    <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-metro dark:text-metro-mint">Scannable Poster QR</span>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">×</button>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 inline-flex items-center justify-center shadow-inner">
+        <div id="qr-modal-canvas" class="w-44 h-44 flex items-center justify-center"></div>
+      </div>
+      <div>
+        <h4 id="qr-modal-title" class="font-bold text-base">Demo Deep-Link</h4>
+        <p id="qr-modal-hash" class="text-[11px] font-mono text-slate-500 mt-0.5 break-all">#hub</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="copyCurrentDeepLink()" class="pressable flex-1 bg-metro text-white text-xs font-bold py-2.5 rounded-xl min-h-[42px]">🔗 লিংক কপি করুন</button>
+        <button onclick="closeQrModal()" class="pressable bg-slate-100 dark:bg-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl min-h-[42px]">বন্ধ করুন</button>
+      </div>
+      <p id="qr-copy-msg" class="hidden text-xs font-bold text-metro dark:text-metro-mint">✓ লিংক কপি হয়েছে!</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CLEAN FOOTER                                                          -->
+  <!-- ===================================================================== -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-[#101815] py-5 px-4 text-center">
+    <div class="max-w-5xl mx-auto space-y-1.5">
+      <p class="text-xs text-slate-600 dark:text-slate-400">
+        Dhaka Metro • MRT Line-6 • QR Interactive Prototype V2 (Option B — Multi-Industry Media Kit) — ডিজাইন ও ইন্টারঅ্যাকশন প্রদর্শনের জন্য নির্মিত। সব অফার, কুপন, পুরস্কার ও ডেটা সিমুলেটেড।
+      </p>
+      <div class="flex items-center justify-center gap-3 text-[11px] text-slate-400">
+        <button onclick="document.getElementById('webview-banner').classList.remove('hidden')" class="hover:text-metro underline">Camera / Chrome Help</button>
+        <span>•</span>
+        <span>Zero-Backend Static Prototype</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. MULTI-INDUSTRY BRAND CONFIGS (Option B) & STATION DATA
+    // =========================================================================
+    const BRANDS = {
+      gp: {
+        name: 'Grameenphone',
+        short: 'GP',
+        industry: 'Telco',
+        badge: 'GRAMEENPHONE × DHAKA METRO • TELCO EDITION',
+        colors: { deep: '#073f2e', main: '#006a4e', accent: '#00a9e0' },
+        smsSender: 'GP-METRO SMS',
+        campaign: 'Grameenphone MRT Line-6 5G Campaign',
+        film: {
+          desc: 'Grameenphone «স্বপ্ন যাবে বাড়ী» — ভার্টিক্যাল ইন্টারঅ্যাক্টিভ প্রিভিউ ও এক ট্যাপে YouTube-এ সম্পূর্ণ ফিল্ম।',
+          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          cta: 'মেট্রো স্পেশাল ৳৫০ কুপন নিন',
+          captions: [
+            '«স্বপ্ন যাবে বাড়ী» — মেট্রোর প্রতিটি যাত্রায় থাকুক প্রিয়জনের সাথে সংযোগ',
+            'MRT Line-6 স্টেশনে স্ক্যান করলেই পাচ্ছেন গ্রামীণফোন স্পেশাল মেট্রো অফার',
+            'সম্পূর্ণ ব্র্যান্ড ফিল্ম দেখতে নিচের লাল প্লে বাটনে ট্যাপ করুন'
+          ]
+        },
+        stickers: ['🚇 মেট্রো রাইডার', '💚 GP অফার', '⭐ Line-6'],
+        scratchPrizes: [
+          { icon: '📶', title: '2GB Metro Bonus Data' },
+          { icon: '⭐', title: '100 GP Demo Points' },
+          { icon: '🎟️', title: '৳50 Recharge Cashback' }
+        ],
+        offer: {
+          eyebrow: 'grameenphone • মেট্রো স্পেশাল',
+          headline: '৳৫০ ইনস্ট্যান্ট ছাড়',
+          desc: 'যেকোনো GP রিচার্জ বা ডেটা প্যাকে স্পেশাল মেট্রো ডিসকাউন্ট',
+          prefix: 'GP-METRO',
+          outletPrefix: 'GP Experience Center'
+        },
+        contest: {
+          eyebrow: 'Grameenphone Metro Mega Contest',
+          idPrefix: 'GP-2026'
+        },
+        ar: {
+          icon: '📡',
+          hubTitle: '৫. AR প্রোডাক্ট প্লেসমেন্ট — GP 5G রাউটার',
+          heading: 'ক্যামেরায় GP 5G রাউটার বসান 📡',
+          name: 'GP 5G Home Router Pro',
+          price: '৳8,500',
+          chips: ['Wi-Fi 6 Dual Band', 'Up to 32 Devices', 'Plug & Play 5G SIM', '2 Years Warranty (demo)'],
+          formTitle: 'হোম ডেমো / প্রি-অর্ডার বুক করুন (Demo):',
+          submitBtn: '📡 হোম ডেমো বুক করুন (Demo)',
+          successTitle: 'হোম ডেমো বুক হয়েছে! (Demo)',
+          idPrefix: 'GP5G-2026',
+          swatches: [
+            { key: 'white', hex: '#f8fafc', label: 'Pearl White' },
+            { key: 'blue', hex: '#00a9e0', label: 'GP Blue' },
+            { key: 'dark', hex: '#1e293b', label: 'Stealth Black' }
+          ],
+          svgType: 'router'
+        }
+      },
+      bkash: {
+        name: 'bKash',
+        short: 'bK',
+        industry: 'FinTech',
+        badge: 'BKASH × DHAKA METRO • FINTECH EDITION',
+        colors: { deep: '#6b0734', main: '#c8105d', accent: '#ff3d8b' },
+        smsSender: 'bKash-METRO SMS',
+        campaign: 'bKash Tap & Commute Cashback Drive',
+        film: {
+          desc: 'bKash «সম্ভব» মেট্রো ক্যাম্পেইন — ক্যাশলেস যাতায়াত ও ইনস্ট্যান্ট ক্যাশব্যাকের গল্প।',
+          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          cta: '২০% ইনস্ট্যান্ট ক্যাশব্যাক নিন',
+          captions: [
+            'মেট্রো থেকে নেমেই bKash পেমেন্টে ২০% ইনস্ট্যান্ট ক্যাশব্যাক!',
+            'অ্যাপ থেকেই মুহূর্তে বিল পে, রিচার্জ আর মেট্রো শপিং',
+            'সম্পূর্ণ ক্যাম্পেইন ফিল্ম দেখতে নিচের প্লে বাটনে ট্যাপ করুন'
+          ]
+        },
+        stickers: ['💖 bKash পেমেন্ট', '🚇 ক্যাশলেস রাইডার', '✨ ২০% ক্যাশব্যাক'],
+        scratchPrizes: [
+          { icon: '💸', title: '৳100 bKash Cashback (Demo)' },
+          { icon: '🎁', title: '20% Merchant Voucher' },
+          { icon: '⭐', title: '500 bKash Rewards Pts' }
+        ],
+        offer: {
+          eyebrow: 'bKash • স্টেশন ক্যাশব্যাক পাস',
+          headline: '২০% ইনস্ট্যান্ট ক্যাশব্যাক',
+          desc: 'স্টেশনের পাশের যেকোনো bKash মার্চেন্টে QR পেমেন্টে স্পেশাল ক্যাশব্যাক',
+          prefix: 'BKASH-MRT',
+          outletPrefix: 'bKash Customer Care & Agent Point'
+        },
+        contest: {
+          eyebrow: 'bKash Commuter Cashback Contest',
+          idPrefix: 'BK-2026'
+        },
+        ar: {
+          icon: '🔊',
+          hubTitle: '৫. AR প্রোডাক্ট প্লেসমেন্ট — bKash QR Soundbox',
+          heading: 'কাউন্টারে bKash Soundbox বসান 🔊',
+          name: 'bKash Smart QR Soundbox Pro',
+          price: '৳1,499',
+          chips: ['Instant Bangla Voice', '4G + Wi-Fi SIM', '7-Day Battery (demo)', 'Zero Monthly Fee'],
+          formTitle: 'মার্চেন্ট সেটআপ রিকোয়েস্ট দিন (Demo):',
+          submitBtn: '🔊 Soundbox রিকোয়েস্ট করুন (Demo)',
+          successTitle: 'মার্চেন্ট রিকোয়েস্ট সম্পন্ন! (Demo)',
+          idPrefix: 'BKSB-2026',
+          swatches: [
+            { key: 'pink', hex: '#e2136e', label: 'bKash Magenta' },
+            { key: 'white', hex: '#f8fafc', label: 'Classic White' },
+            { key: 'dark', hex: '#1e293b', label: 'Carbon Black' }
+          ],
+          svgType: 'soundbox'
+        }
+      },
+      auto: {
+        name: 'MetroRide',
+        short: 'MR',
+        industry: 'Automotive',
+        badge: 'METRORIDE × DHAKA METRO • AUTO EDITION',
+        colors: { deep: '#3b0a0c', main: '#991b1b', accent: '#f2a900' },
+        smsSender: 'METRORIDE SMS',
+        campaign: 'MetroRide Commuter 150 Launch',
+        film: {
+          desc: 'MetroRide Commuter 150 — ঢাকার প্রতিদিনের যাতায়াতের জন্য তৈরি নতুন ১৫০ সিসি বাইকের টিজার।',
+          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          cta: '৳৫,০০০ বুকিং ডিসকাউন্ট নিন',
+          captions: [
+            'MetroRide 150 — ৫৫ কিমি/লিটার মাইলেজ ও স্মার্ট ডিজাইন',
+            'স্টেশন থেকে বেরিয়েই পাশের শোরুমে ফ্রি টেস্ট রাইড নিন',
+            'সম্পূর্ণ লঞ্চ ফিল্ম দেখতে নিচের প্লে বাটনে ট্যাপ করুন'
+          ]
+        },
+        stickers: ['🏍️ MetroRider 150', '🔥 Test Ride Ready', '⚡ Line-6'],
+        scratchPrizes: [
+          { icon: '🪖', title: 'Free Branded Helmet (Demo)' },
+          { icon: '🔧', title: '2 Free Servicing Coupons' },
+          { icon: '🏷️', title: '৳5,000 Booking Discount' }
+        ],
+        offer: {
+          eyebrow: 'MetroRide • শোরুম স্পেশাল পাস',
+          headline: '৳৫,০০০ বুকিং ছাড়',
+          desc: 'মেট্রো যাত্রীদের জন্য নতুন MetroRide 150 বুকিংয়ে স্পেশাল ডিসকাউন্ট ও ফ্রি হেলমেট',
+          prefix: 'RIDE-MRT',
+          outletPrefix: 'MetroRide Flagship Showroom'
+        },
+        contest: {
+          eyebrow: 'Win a MetroRide 150 — Mega Contest',
+          idPrefix: 'MR-2026'
+        },
+        ar: {
+          icon: '🏍️',
+          hubTitle: '৫. AR প্রোডাক্ট প্লেসমেন্ট — MetroRide 150 বাইক',
+          heading: 'ক্যামেরায় বাইক দাঁড় করান 🏍️',
+          name: 'MetroRide Commuter 150',
+          price: '৳1,85,000',
+          chips: ['150cc FI Engine', 'মাইলেজ 55 km/l (demo)', 'EMI ৳5,200/মাস (demo)', '২ বছর ওয়ারেন্টি'],
+          formTitle: 'Test Ride বুক করুন (Demo):',
+          submitBtn: '🏍️ Test Ride বুক করুন — Book (Demo)',
+          successTitle: 'Test Ride বুক হয়েছে! (Demo)',
+          idPrefix: 'TR-2026',
+          swatches: [
+            { key: 'green', hex: '#0a8a4d', label: 'Emerald Green' },
+            { key: 'red', hex: '#d8232a', label: 'Candy Red' },
+            { key: 'blue', hex: '#1446c8', label: 'Royal Blue' }
+          ],
+          svgType: 'bike'
+        }
+      },
+      retail: {
+        name: 'Metro Brew',
+        short: 'MB',
+        industry: 'Retail / FMCG',
+        badge: 'METRO BREW × DHAKA METRO • RETAIL EDITION',
+        colors: { deep: '#3b1d0a', main: '#854d0e', accent: '#f59e0b' },
+        smsSender: 'METRO-BREW SMS',
+        campaign: 'Metro Brew Morning Rush Sampling',
+        film: {
+          desc: 'Metro Brew Iced Latte — অফিসের পথে মেট্রো স্টেশনেই রিফ্রেশিং কোল্ড কফির স্বাদ।',
+          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          cta: 'Buy 1 Get 1 কফি পাস নিন',
+          captions: [
+            'সকালের মেট্রো যাত্রা শুরু হোক Metro Brew Iced Latte দিয়ে!',
+            'স্টেশন এক্সিটেই পাচ্ছেন Buy 1 Get 1 ফ্রি মেট্রো পাস',
+            'সম্পূর্ণ ব্র্যান্ড ফিল্ম দেখতে নিচের প্লে বাটনে ট্যাপ করুন'
+          ]
+        },
+        stickers: ['☕ Coffee Commuter', '🧊 Iced Latte', '🌅 Morning Line-6'],
+        scratchPrizes: [
+          { icon: '☕', title: 'Free Iced Latte (Demo)' },
+          { icon: '🥐', title: '50% Off Bakery Combo' },
+          { icon: '🎟️', title: 'Buy 1 Get 1 Coffee Pass' }
+        ],
+        offer: {
+          eyebrow: 'Metro Brew • কমিউটার কফি পাস',
+          headline: 'Buy 1 Get 1 Free',
+          desc: 'যেকোনো Iced Latte বা Cold Brew কফিতে একটি কিনলে আরেকটি একদম ফ্রি',
+          prefix: 'BREW-MRT',
+          outletPrefix: 'Metro Brew Express Kiosk'
+        },
+        contest: {
+          eyebrow: 'Free Coffee For a Year — Contest',
+          idPrefix: 'MB-2026'
+        },
+        ar: {
+          icon: '☕',
+          hubTitle: '৫. AR প্রোডাক্ট প্লেসমেন্ট — Metro Brew কম্বো প্যাক',
+          heading: 'ডেস্কে Metro Brew প্যাক দেখুন ☕',
+          name: 'Metro Brew Cold Coffee 4-Pack',
+          price: '৳350',
+          chips: ['100% Arabica', 'Zero Added Sugar', 'Ready-to-Drink', 'Station Pickup (demo)'],
+          formTitle: 'স্টেশন পিকআপ প্রি-অর্ডার করুন (Demo):',
+          submitBtn: '☕ পিকআপ অর্ডার দিন (Demo)',
+          successTitle: 'পিকআপ অর্ডার নিশ্চিত হয়েছে! (Demo)',
+          idPrefix: 'MBPO-2026',
+          swatches: [
+            { key: 'latte', hex: '#b45309', label: 'Caramel Latte' },
+            { key: 'mocha', hex: '#451a03', label: 'Dark Mocha' },
+            { key: 'matcha', hex: '#15803d', label: 'Iced Matcha' }
+          ],
+          svgType: 'coffee'
+        }
+      }
+    };
+
+    const STATIONS = {
+      farmgate: { name: 'Farmgate', bn: 'ফার্মগেট', baseScans: 312, exits: ['Metro Station Exit 2 এর কাছে', 'Exit 1 (খামারবাড়ি মোড়)'], dists: ['৩৫০ মিটার • ৩ মিনিট', '৪৫০ মিটার • ৫ মিনিট'] },
+      motijheel: { name: 'Motijheel', bn: 'মতিঝিল', baseScans: 286, exits: ['Metro Exit 3 (শাপলা চত্বর)', 'Exit 2 (দিলকুশা রোড)'], dists: ['৩০০ মিটার • ৩ মিনিট', '৪২০ মিটার • ৫ মিনিট'] },
+      agargaon: { name: 'Agargaon', bn: 'আগারগাঁও', baseScans: 214, exits: ['Metro Exit 1 (আইডিবি ভবন)', 'Exit 4 (তালতলা মোড়)'], dists: ['২৮০ মিটার • ৩ মিনিট', '৫০০ মিটার • ৬ মিনিট'] },
+      karwanbazar: { name: 'Karwan Bazar', bn: 'কারওয়ান বাজার', baseScans: 178, exits: ['Metro Exit 2 (সোনারগাঁও মোড়)', 'Exit 3 (বসুন্ধরা সিটি রোড)'], dists: ['২২০ মিটার • ২ মিনিট', '৪৮০ মিটার • ৫ মিনিট'] },
+      mirpur10: { name: 'Mirpur-10', bn: 'মিরপুর-১০', baseScans: 152, exits: ['Metro Exit 2 (গোলচত্বর)', 'Exit 4 (সেনপাড়া)'], dists: ['২৫০ মিটার • ৩ মিনিট', '৪০০ মিটার • ৪ মিনিট'] },
+      uttara: { name: 'Uttara North', bn: 'উত্তরা উত্তর', baseScans: 106, exits: ['Metro Exit 1 (দিয়াবাড়ি)', 'Exit 2 (খালপাড় রোড)'], dists: ['৩২০ মিটার • ৪ মিনিট', '৬০০ মিটার • ৭ মিনিট'] }
+    };
+
+    const APP = {
+      brand: 'gp',       // 'gp' | 'bkash' | 'auto' | 'retail'
+      mode: 'passenger', // 'passenger' | 'dashboard'
+      view: 'hub',       // 'hub' | 'film' | 'selfie' | 'offer' | 'contest' | 'bike'
+      station: 'farmgate',
+      baseTaps: 342,
+      baseClaims: 89,
+      sessionTaps: 0,
+      sessionClaims: 0,
+      activityLog: [],
+      qrTarget: 'hub',
+      selfieStream: null,
+      arStream: null,
+      selfieFrame: 'gp',
+      selfieImageLoaded: false,
+      selfieStickers: [],
+      couponRevealed: false,
+      couponClaimed: false,
+      bikeActive: false,
+      bikeMode: 'off',
+      bike: { x: 50, y: 88, w: 72, flip: 1, colorHex: '#f8fafc', touched: false },
+    };
+
+    // =========================================================================
+    // 2. INITIALIZATION & SMART WEBVIEW DETECTION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      setupOpenInChromeLink();
+      detectInAppWebview();
+
+      // Read optional ?brand= and ?station= query params from scanned QR
+      const params = new URLSearchParams(window.location.search);
+      const qBrand = params.get('brand');
+      const qStation = params.get('station');
+      if (qBrand && BRANDS[qBrand]) {
+        APP.brand = qBrand;
+        document.getElementById('brand-select').value = qBrand;
+      }
+      if (qStation && STATIONS[qStation]) {
+        APP.station = qStation;
+        document.getElementById('station-select').value = qStation;
+      }
+
+      handleBrandChange(APP.brand, false);
+      handleStationChange(APP.station, false);
+      startOfferCountdown();
+      startReelStoryboard();
+      initScratchCard();
+      initArGestures();
+      renderAllQrCodes();
+      renderDashboard();
+
+      handleHashNavigation();
+      window.addEventListener('hashchange', handleHashNavigation);
+    });
+
+    function setupOpenInChromeLink() {
+      const link = document.getElementById('open-chrome-link');
+      if (!link) return;
+      const currentUrl = window.location.href;
+      link.href = currentUrl;
+      if (/Android/i.test(navigator.userAgent) && currentUrl.startsWith('https://')) {
+        const hostPath = currentUrl.replace(/^https?:\/\//, '');
+        link.href = `intent://${hostPath}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(currentUrl)};end`;
+      }
+    }
+
+    function detectInAppWebview() {
+      const ua = navigator.userAgent || '';
+      const isWebview = /(FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)|; wv)/i.test(ua);
+      if (isWebview) {
+        document.getElementById('webview-banner').classList.remove('hidden');
+      }
+    }
+
+    function handleHashNavigation() {
+      const hash = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (hash === 'dashboard') {
+        setAppMode('dashboard');
+      } else if (['film', 'selfie', 'offer', 'contest', 'bike'].includes(hash)) {
+        setAppMode('passenger');
+        navigateTo(hash, false);
+      } else {
+        setAppMode('passenger');
+        navigateTo('hub', false);
+      }
+    }
+
+    // =========================================================================
+    // 3. MODE TOGGLE (PASSENGER vs DASHBOARD) & VIEW NAVIGATION
+    // =========================================================================
+    function setAppMode(mode) {
+      if (mode !== 'passenger' && mode !== 'dashboard') return;
+      APP.mode = mode;
+
+      const passView = document.getElementById('passenger-view');
+      const dashView = document.getElementById('dashboard-view');
+      const btnPass = document.getElementById('mode-btn-passenger');
+      const btnDash = document.getElementById('mode-btn-dashboard');
+
+      const isDash = mode === 'dashboard';
+      passView.classList.toggle('hidden', isDash);
+      dashView.classList.toggle('hidden', !isDash);
+
+      btnPass.setAttribute('aria-selected', String(!isDash));
+      btnDash.setAttribute('aria-selected', String(isDash));
+
+      btnPass.className = !isDash
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-metro-deep shadow-sm min-h-[34px]'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-emerald-100 hover:text-white min-h-[34px]';
+
+      btnDash.className = isDash
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-metro-deep shadow-sm min-h-[34px] flex items-center gap-1'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-emerald-100 hover:text-white min-h-[34px] flex items-center gap-1';
+
+      if (isDash) {
+        stopAllCameras();
+        document.getElementById('dash-badge').classList.add('hidden');
+        renderDashboard();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateTo(view, updateHash = true) {
+      const validViews = ['hub', 'film', 'selfie', 'offer', 'contest', 'bike'];
+      if (!validViews.includes(view)) view = 'hub';
+
+      if (APP.mode !== 'passenger') {
+        setAppMode('passenger');
+      }
+
+      stopAllCameras();
+      APP.view = view;
+
+      validViews.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+
+      const navBar = document.getElementById('demo-nav-bar');
+      if (navBar) {
+        navBar.classList.toggle('hidden', view === 'hub');
+      }
+
+      document.querySelectorAll('.demo-pill').forEach(pill => {
+        const isCurrent = pill.getAttribute('data-pill') === view;
+        pill.className = isCurrent
+          ? 'demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap bg-metro text-white border-metro shadow-sm'
+          : 'demo-pill px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] whitespace-nowrap bg-white dark:bg-[#151e1b] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-metro';
+      });
+
+      if (updateHash) {
+        const targetHash = `#${view}`;
+        if (window.location.hash !== targetHash) {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}${targetHash}`);
+        }
+      }
+
+      if (view === 'selfie') {
+        setTimeout(resizeScratchCanvas, 60);
+      }
+
+      if (view !== 'hub') {
+        logEvent(`nav_${view}`, `অভিজ্ঞতা ওপেন: ${view.toUpperCase()}`);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. MULTI-INDUSTRY BRAND SWITCHER & STATION SWITCHER
+    // =========================================================================
+    function handleBrandChange(brandKey, logIt = true) {
+      if (!BRANDS[brandKey]) return;
+      APP.brand = brandKey;
+      const b = BRANDS[brandKey];
+
+      // Update CSS Theme Tokens
+      document.documentElement.style.setProperty('--brand-deep', b.colors.deep);
+      document.documentElement.style.setProperty('--brand-main', b.colors.main);
+      document.documentElement.style.setProperty('--brand-accent', b.colors.accent);
+
+      // Header & Hero
+      document.getElementById('header-brand-sub').textContent = `QR Interactive Media • ${b.name} (${b.industry})`;
+      document.getElementById('hub-hero-badge').textContent = b.badge;
+      document.getElementById('hub-primary-cta').textContent = b.film.cta;
+      document.getElementById('hub-card-film-desc').textContent = b.film.desc;
+      document.getElementById('hub-card-ar-icon').textContent = b.ar.icon;
+      document.getElementById('hub-card-ar-title').textContent = b.ar.hubTitle;
+
+      // SMS Toast Branding
+      document.getElementById('sms-toast-sender').textContent = b.smsSender;
+      document.getElementById('sms-toast-icon').style.backgroundColor = b.colors.accent;
+
+      // Demo 1: Film
+      document.getElementById('film-avatar').textContent = b.short;
+      document.getElementById('film-avatar').style.backgroundColor = b.colors.accent;
+      document.getElementById('film-brand-name').textContent = b.name;
+      document.getElementById('film-cta-text').textContent = b.film.cta;
+      document.getElementById('film-yt-link').href = b.film.yt;
+      document.getElementById('reel-caption').textContent = b.film.captions[0];
+
+      // Demo 2: Selfie & Scratch
+      document.getElementById('selfie-brand-badge').textContent = `${b.name} × Metro`;
+      document.getElementById('frame-top-brand').textContent = b.name.toLowerCase();
+      document.getElementById('selfie-frame-overlay').style.borderColor = b.colors.accent;
+      document.getElementById('frame-top-bar').style.backgroundColor = b.colors.accent;
+      document.getElementById('selfie-stickers-bar').innerHTML = b.stickers.map(st => `
+        <button onclick="addSelfieSticker('${st}')" class="pressable text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-3 py-2 rounded-xl min-h-[40px]">${st}</button>
+      `).join('') + `<button onclick="clearSelfieStickers()" class="pressable text-xs font-semibold text-red-600 dark:text-red-400 px-2.5 py-2 rounded-xl min-h-[40px]">✕ সরান</button>`;
+      resetScratchCard();
+
+      // Demo 3: Offer Pass (reset reveal so new brand prefix shows cleanly)
+      document.getElementById('offer-brand-eyebrow').textContent = b.offer.eyebrow;
+      document.getElementById('offer-headline').textContent = b.offer.headline;
+      document.getElementById('offer-desc-text').textContent = b.offer.desc;
+      APP.couponRevealed = false;
+      APP.couponClaimed = false;
+      document.getElementById('coupon-code-display').textContent = '•••• ••••';
+      document.getElementById('coupon-barcode').classList.add('hidden');
+      document.getElementById('coupon-claim-msg').classList.add('hidden');
+      const claimBtn = document.getElementById('btn-claim-coupon');
+      claimBtn.textContent = 'Claim করুন';
+      claimBtn.disabled = true;
+
+      // Demo 4: Contest
+      document.getElementById('contest-eyebrow').textContent = b.contest.eyebrow;
+
+      // Demo 5: AR Showroom Product Swap
+      document.getElementById('ar-heading').textContent = b.ar.heading;
+      document.getElementById('ar-empty-icon').textContent = b.ar.icon;
+      document.getElementById('ar-prod-tag').textContent = `Demo Product • ${b.name}`;
+      document.getElementById('ar-prod-name').textContent = b.ar.name;
+      document.getElementById('ar-prod-price').textContent = b.ar.price;
+      document.getElementById('ar-prod-chips').innerHTML = b.ar.chips.map(ch =>
+        `<span class="bg-white dark:bg-[#182c23] px-2.5 py-1 rounded-lg border border-emerald-200/70 dark:border-emerald-800">${ch}</span>`
+      ).join('');
+      document.getElementById('ar-form-title').textContent = b.ar.formTitle;
+      document.getElementById('ar-form-submit').textContent = b.ar.submitBtn;
+      document.getElementById('ar-success-title').textContent = b.ar.successTitle;
+
+      // Render AR SVG & Color Swatches
+      APP.bike.colorHex = b.ar.swatches[0].hex;
+      renderArProductSvg(b.ar.svgType, APP.bike.colorHex);
+      document.getElementById('ar-swatches-bar').innerHTML = b.ar.swatches.map((sw, idx) => `
+        <button onclick="setBikeColor('${sw.hex}', '${sw.label}')" aria-label="${sw.label}" style="background-color:${sw.hex}" class="w-8 h-8 rounded-full border-2 ${idx === 0 ? 'border-white' : 'border-white/50'} shadow-sm pressable"></button>
+      `).join('');
+
+      // Dashboard Campaign Title
+      document.getElementById('dash-campaign-name').textContent = b.campaign;
+
+      // Refresh Station Stores & Real QR Codes
+      handleStationChange(APP.station, false);
+      renderAllQrCodes();
+      if (logIt) {
+        logEvent('brand_switch', `ইন্ডাস্ট্রি সুইচ: ${b.name} (${b.industry})`);
+      }
+    }
+
+    function handleStationChange(stationKey, logIt = true) {
+      if (!STATIONS[stationKey]) return;
+      APP.station = stationKey;
+      const st = STATIONS[stationKey];
+      const b = BRANDS[APP.brand];
+
+      document.querySelectorAll('.dynamic-station-name').forEach(el => {
+        el.textContent = st.name;
+      });
+      const hubBadge = document.getElementById('hub-station-badge');
+      if (hubBadge) hubBadge.textContent = st.name;
+
+      const contestSt = document.getElementById('contest-station');
+      if (contestSt) contestSt.value = `${st.name} (${st.bn})`;
+
+      // Render Brand + Station Aware Nearest Demo Outlets in Demo 3
+      const storeList = document.getElementById('nearest-stores-list');
+      if (storeList) {
+        storeList.innerHTML = st.exits.map((exit, idx) => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#101815] border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm">${b.offer.outletPrefix}, ${st.name}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${exit}</div>
+            </div>
+            <span class="shrink-0 text-[11px] font-bold text-metro dark:text-metro-mint bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">${st.dists[idx]}</span>
+          </div>
+        `).join('');
+      }
+
+      renderAllQrCodes();
+      if (logIt) {
+        renderDashboard();
+      }
+    }
+
+    // =========================================================================
+    // 5. LIVE TELEMETRY & ADVERTISER DASHBOARD
+    // =========================================================================
+    function logEvent(type, label, isClaim = false) {
+      APP.sessionTaps += 1;
+      if (isClaim) APP.sessionClaims += 1;
+
+      const st = STATIONS[APP.station];
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      APP.activityLog.unshift({
+        time: timeStr,
+        station: st.name,
+        label: label,
+        isClaim: isClaim
+      });
+
+      // Update Hub counters
+      document.getElementById('hub-taps-count').textContent = (APP.baseTaps + APP.sessionTaps).toLocaleString('en-IN');
+      document.getElementById('hub-claims-count').textContent = (APP.baseClaims + APP.sessionClaims).toLocaleString('en-IN');
+      document.getElementById('hub-session-taps').textContent = APP.sessionTaps;
+
+      // Subtle indicator on Dashboard tab
+      if (APP.mode === 'passenger') {
+        document.getElementById('dash-badge').classList.remove('hidden');
+      } else {
+        renderDashboard();
+      }
+    }
+
+    function renderDashboard() {
+      const totalTaps = APP.baseTaps + APP.sessionTaps;
+      const totalClaims = APP.baseClaims + APP.sessionClaims;
+      const conv = ((totalClaims / totalTaps) * 100).toFixed(1);
+
+      document.getElementById('dash-taps').textContent = totalTaps.toLocaleString('en-IN');
+      document.getElementById('dash-session-taps').textContent = APP.sessionTaps;
+      document.getElementById('dash-claims').textContent = totalClaims.toLocaleString('en-IN');
+      document.getElementById('dash-conv-rate').textContent = `${conv}%`;
+
+      document.getElementById('funnel-eng-val').textContent = totalTaps;
+      document.getElementById('funnel-lead-val').textContent = totalClaims;
+      document.getElementById('funnel-eng-bar').style.width = `${Math.min(95, (totalTaps / 1248) * 100)}%`;
+      document.getElementById('funnel-lead-bar').style.width = `${Math.min(90, (totalClaims / 1248) * 100)}%`;
+
+      // Station Performance Bars
+      const barContainer = document.getElementById('dash-station-bars');
+      const maxVal = 360;
+      barContainer.innerHTML = Object.entries(STATIONS).map(([key, st]) => {
+        const bonus = APP.activityLog.filter(a => a.station === st.name).length;
+        const val = st.baseScans + bonus;
+        const pct = Math.min(100, Math.round((val / maxVal) * 100));
+        const isCurrent = key === APP.station;
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold ${isCurrent ? 'text-metro dark:text-metro-mint' : ''}">
+                ${isCurrent ? '📍 ' : ''}${st.name} (${st.bn})
+              </span>
+              <span class="font-mono font-bold">${val} scans ${bonus > 0 ? `<span class="text-emerald-600 dark:text-metro-mint">(+${bonus})</span>` : ''}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${isCurrent ? 'bg-metro' : 'bg-slate-400 dark:bg-slate-600'}" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Live Activity Feed
+      const feed = document.getElementById('dash-activity-feed');
+      if (APP.activityLog.length > 0) {
+        feed.innerHTML = APP.activityLog.slice(0, 12).map(item => `
+          <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#101815] border border-slate-100 dark:border-slate-800 text-xs">
+            <div>
+              <span class="font-bold ${item.isClaim ? 'text-amber-600 dark:text-amber-400' : 'text-metro dark:text-metro-mint'}">${item.label}</span>
+              <div class="text-[11px] text-slate-500">📍 ${item.station} Station</div>
+            </div>
+            <span class="font-mono text-[10px] text-slate-400 shrink-0">${item.time}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateRoiEstimator(screens) {
+      const n = parseInt(screens, 10);
+      const scans = n * 1200;
+      const leads = Math.round(scans * 0.07);
+      const cpl = Math.max(24, Math.round(48 - (n * 0.18)));
+      document.getElementById('roi-screens-val').textContent = n;
+      document.getElementById('roi-scans').textContent = scans.toLocaleString('en-IN');
+      document.getElementById('roi-leads').textContent = leads.toLocaleString('en-IN');
+      document.getElementById('roi-cpl').textContent = `৳${cpl}`;
+    }
+
+    // =========================================================================
+    // 6. SIMULATED SMS TOAST HELPER
+    // =========================================================================
+    let smsTimer = null;
+    function showSmsToast(message) {
+      const toast = document.getElementById('sms-toast');
+      document.getElementById('sms-toast-body').textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-8');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(smsTimer);
+      smsTimer = setTimeout(hideSmsToast, 5500);
+    }
+
+    function hideSmsToast() {
+      const toast = document.getElementById('sms-toast');
+      toast.classList.add('opacity-0', '-translate-y-8');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }
+
+    // =========================================================================
+    // 7. SHARED CAMERA HELPER & BANGLA ERROR DIAGNOSIS (Non-Negotiable V1 Rule)
+    // =========================================================================
+    async function requestCameraStream(facing) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const err = new Error('Unsupported');
+        err.name = 'Unsupported';
+        throw err;
+      }
+      return navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: facing },
+          width: { ideal: 1280 },
+          height: { ideal: 960 }
+        },
+        audio: false
+      });
+    }
+
+    function stopAllCameras() {
+      if (APP.selfieStream) {
+        APP.selfieStream.getTracks().forEach(t => t.stop());
+        APP.selfieStream = null;
+      }
+      if (APP.arStream) {
+        APP.arStream.getTracks().forEach(t => t.stop());
+        APP.arStream = null;
+      }
+    }
+
+    function renderCameraDiagnosis(containerId, err) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      const name = (err && err.name) ? err.name : 'UnknownError';
+      let title = '';
+      let steps = [];
+
+      if (name === 'Unsupported') {
+        title = 'এই browser-এ camera চালু করা যাচ্ছে না';
+        steps = [
+          'উপরের «Chrome-এ খুলুন» বাটনে ট্যাপ করুন।',
+          'অথবা লিংকটি কপি করে Chrome / Safari-তে খুলুন।',
+          'Camera ছাড়াও Upload / Sample Photo / Virtual Room দিয়ে পুরো ডেমো চালানো যাবে।'
+        ];
+        document.getElementById('webview-banner').classList.remove('hidden');
+      } else if (name === 'NotAllowedError' || name === 'SecurityError') {
+        title = 'Camera-র permission দেওয়া হয়নি (Permission denied)';
+        steps = [
+          'Chrome ⋮ menu → Settings-এ যান।',
+          'Site settings → Camera ওপেন করুন।',
+          'Blocked তালিকা থেকে এই সাইটটি Allow করুন।',
+          'ফিরে এসে আবার «Camera চালু করুন» ট্যাপ করুন।'
+        ];
+      } else if (name === 'NotReadableError' || name === 'AbortError') {
+        title = 'Camera অন্য অ্যাপে ব্যস্ত আছে (Camera in use)';
+        steps = [
+          'WhatsApp, Messenger বা Camera অ্যাপ পুরোপুরি বন্ধ করুন।',
+          'ফিরে এসে আবার চেষ্টা করুন।'
+        ];
+      } else if (['NotFoundError', 'OverconstrainedError', 'DevicesNotFoundError'].includes(name)) {
+        title = 'এই device-এ camera পাওয়া যায়নি (No camera found)';
+        steps = [
+          'Chrome ব্রাউজারে চেষ্টা করুন।',
+          'অথবা নিচের Upload / Sample Photo / Virtual Room ব্যবহার করুন।'
+        ];
+      } else {
+        title = `Camera চালু হয়নি — কারণ: ${name}`;
+        steps = [
+          'Chrome-এ পেজটি ওপেন করুন।',
+          'Site settings → Camera → Allow করুন।',
+          'অন্য camera অ্যাপ বন্ধ করে আবার চেষ্টা করুন।'
+        ];
+      }
+
+      box.className = 'animate-pop-in rounded-2xl p-3.5 text-xs bg-[#fdf0ef] dark:bg-[#2a1512] border border-[#e5a09a] dark:border-[#6e352e] text-[#5f1a14] dark:text-[#f3cfc9] space-y-1.5';
+      box.innerHTML = `
+        <div class="font-bold text-sm">⚠️ ${title}</div>
+        <ol class="list-decimal list-inside space-y-1 opacity-95">
+          ${steps.map(s => `<li>${s}</li>`).join('')}
+        </ol>
+      `;
+    }
+
+    // =========================================================================
+    // 8. DEMO 1: VERTICAL FILM STORYBOARD
+    // =========================================================================
+    function startReelStoryboard() {
+      let idx = 0;
+      setInterval(() => {
+        const captions = BRANDS[APP.brand].film.captions;
+        idx = (idx + 1) % captions.length;
+        const capEl = document.getElementById('reel-caption');
+        if (capEl) capEl.textContent = captions[idx];
+        [0, 1, 2].forEach(i => {
+          const bar = document.getElementById(`reel-bar-${i}`);
+          if (bar) bar.style.width = i <= idx ? '100%' : '0%';
+        });
+      }, 4200);
+    }
+
+    // =========================================================================
+    // 9. DEMO 2A: BRANDED PHOTO BOOTH
+    // =========================================================================
+    function switchDemo2Tab(tab) {
+      const isBooth = tab === 'booth';
+      document.getElementById('demo2-booth').classList.toggle('hidden', !isBooth);
+      document.getElementById('demo2-scratch').classList.toggle('hidden', isBooth);
+      document.getElementById('subtab-btn-booth').className = isBooth
+        ? 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-metro text-white shadow-sm min-h-[44px]'
+        : 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]';
+      document.getElementById('subtab-btn-scratch').className = !isBooth
+        ? 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-metro text-white shadow-sm min-h-[44px]'
+        : 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]';
+      if (!isBooth) setTimeout(resizeScratchCanvas, 50);
+    }
+
+    const FRAME_STYLES = {
+      gp: { border: '#00a9e0', barBg: '#00a9e0', title: 'আমি মেট্রোতে! • Scan • Snap • Share', sub: 'Demo frame — Grameenphone × Dhaka Metro' },
+      metro: { border: '#006a4e', barBg: '#006a4e', title: 'স্বপ্ন যাবে বাড়ী • MRT Line-6', sub: 'Grameenphone × Dhaka Metro Rail' },
+      gold: { border: '#f2a900', barBg: '#073f2e', title: 'DHAKA EXPRESS • মেট্রো রাইডার', sub: 'Limited Edition Metro Frame (Demo)' }
+    };
+
+    function selectSelfieFrame(key) {
+      APP.selfieFrame = key;
+      const cfg = FRAME_STYLES[key];
+      const overlay = document.getElementById('selfie-frame-overlay');
+      overlay.style.borderColor = cfg.border;
+      document.getElementById('frame-top-bar').style.backgroundColor = cfg.barBg;
+      document.getElementById('frame-bottom-title').textContent = cfg.title;
+      document.getElementById('frame-bottom-sub').textContent = cfg.sub;
+
+      ['gp', 'metro', 'gold'].forEach(k => {
+        const b = document.getElementById(`frame-btn-${k}`);
+        b.className = k === key
+          ? 'pressable text-xs font-bold py-2.5 px-2 rounded-xl border-2 border-metro bg-emerald-50 dark:bg-emerald-950/50 text-metro-dark dark:text-metro-mint min-h-[44px]'
+          : 'pressable text-xs font-bold py-2.5 px-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 min-h-[44px]';
+      });
+    }
+
+    async function startSelfieCamera() {
+      const btn = document.getElementById('btn-selfie-cam');
+      const errBox = document.getElementById('selfie-cam-error');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Camera চালু হচ্ছে…';
+
+      try {
+        stopAllCameras();
+        const stream = await requestCameraStream('user');
+        APP.selfieStream = stream;
+        const vid = document.getElementById('selfie-video');
+        vid.srcObject = stream;
+        vid.play().catch(() => {});
+        vid.classList.remove('hidden');
+        document.getElementById('selfie-img').classList.add('hidden');
+        document.getElementById('selfie-empty').classList.add('hidden');
+        document.getElementById('btn-selfie-snap').disabled = false;
+      } catch (err) {
+        renderCameraDiagnosis('selfie-cam-error', err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📷</span> <span>Camera চালু করুন</span>';
+      }
+    }
+
+    function captureSelfieFrame() {
+      const vid = document.getElementById('selfie-video');
+      if (!vid.videoWidth) return;
+      const c = document.createElement('canvas');
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(vid, 0, 0);
+      showSelfieImage(c.toDataURL('image/jpeg', 0.92));
+      stopAllCameras();
+      vid.classList.add('hidden');
+      document.getElementById('btn-selfie-snap').disabled = true;
+    }
+
+    function handleSelfieUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopAllCameras();
+      document.getElementById('selfie-video').classList.add('hidden');
+      const reader = new FileReader();
+      reader.onload = ev => showSelfieImage(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleSelfie() {
+      stopAllCameras();
+      document.getElementById('selfie-video').classList.add('hidden');
+      // Generate a crisp built-in commuter sample portrait on canvas (never 404s)
+      const c = document.createElement('canvas');
+      c.width = 720;
+      c.height = 900;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 720, 900);
+      grad.addColorStop(0, '#0b4f3a');
+      grad.addColorStop(0.6, '#137a5b');
+      grad.addColorStop(1, '#092e22');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 900);
+
+      // Stylized Dhaka Metro station bokeh lights
+      ctx.fillStyle = 'rgba(126, 240, 178, 0.16)';
+      ctx.beginPath(); ctx.arc(140, 210, 90, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(590, 290, 110, 0, Math.PI * 2); ctx.fill();
+
+      // Stylized commuter silhouette / avatar
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.arc(360, 365, 92, 0, Math.PI * 2); ctx.fill();
+      // Smile
+      ctx.strokeStyle = '#073f2e'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(360, 378, 34, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+      // Eyes
+      ctx.fillStyle = '#073f2e';
+      ctx.beginPath(); ctx.arc(328, 348, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(392, 348, 8, 0, Math.PI * 2); ctx.fill();
+      // Shoulders
+      ctx.fillStyle = '#00a9e0';
+      ctx.beginPath(); ctx.arc(360, 680, 210, Math.PI, 0); ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Sample Commuter Photo', 360, 740);
+
+      showSelfieImage(c.toDataURL('image/jpeg', 0.92));
+    }
+
+    function showSelfieImage(src) {
+      const img = document.getElementById('selfie-img');
+      img.src = src;
+      img.classList.remove('hidden');
+      document.getElementById('selfie-empty').classList.add('hidden');
+      document.getElementById('btn-selfie-download').disabled = false;
+      APP.selfieImageLoaded = true;
+    }
+
+    const STICKER_POS = [
+      { top: '16%', left: '8%' },
+      { top: '16%', right: '8%' },
+      { bottom: '20%', left: '8%' }
+    ];
+
+    function addSelfieSticker(text) {
+      if (APP.selfieStickers.length >= 3) APP.selfieStickers.shift();
+      APP.selfieStickers.push(text);
+      renderSelfieStickers();
+    }
+
+    function clearSelfieStickers() {
+      APP.selfieStickers = [];
+      renderSelfieStickers();
+    }
+
+    function renderSelfieStickers() {
+      const layer = document.getElementById('selfie-stickers-layer');
+      layer.innerHTML = APP.selfieStickers.map((txt, i) => {
+        const pos = STICKER_POS[i % STICKER_POS.length];
+        const style = Object.entries(pos).map(([k, v]) => `${k}:${v}`).join(';');
+        return `<div style="${style}" class="absolute bg-white/95 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-full shadow-lg animate-pop-in">${txt}</div>`;
+      }).join('');
+    }
+
+    function downloadSelfieComposite() {
+      const img = document.getElementById('selfie-img');
+      if (!APP.selfieImageLoaded || !img.src) return;
+
+      const W = 900, H = 1125;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const cfg = FRAME_STYLES[APP.selfieFrame];
+
+      // Cover-fit photo
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      // Frame border
+      ctx.strokeStyle = cfg.border;
+      ctx.lineWidth = 36;
+      ctx.strokeRect(0, 0, W, H);
+
+      // Top bar
+      ctx.fillStyle = cfg.barBg;
+      ctx.fillRect(18, 18, W - 36, 76);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(BRANDS[APP.brand].name.toLowerCase(), 44, 67);
+      ctx.textAlign = 'right';
+      ctx.fillText('Dhaka Metro • Line-6', W - 44, 67);
+
+      // Bottom bar
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(18, H - 134, W - 36, 116);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('আমি মেট্রোতে! • Scan • Snap • Share', W / 2, H - 78);
+      ctx.font = '22px sans-serif';
+      ctx.fillStyle = '#d1fae5';
+      ctx.fillText(cfg.sub, W / 2, H - 38);
+
+      const link = document.createElement('a');
+      link.download = 'metro-selfie-demo.jpg';
+      link.href = c.toDataURL('image/jpeg', 0.9);
+      link.click();
+
+      logEvent('selfie_download', 'ব্র্যান্ডেড সেলফি ডাউনলোড');
+    }
+
+    // =========================================================================
+    // 10. DEMO 2B: METRO SCRATCH & WIN GAME
+    // =========================================================================
+    let scratchCtx = null;
+    let scratchDown = false;
+    let scratchRevealed = false;
+    let scratchStrokes = 0;
+
+    function initScratchCard() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!canvas) return;
+      scratchCtx = canvas.getContext('2d');
+
+      const start = e => { scratchDown = true; scratchAt(e); };
+      const move = e => { if (scratchDown) scratchAt(e); };
+      const end = () => { scratchDown = false; };
+
+      canvas.addEventListener('pointerdown', start);
+      canvas.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      resetScratchCard();
+    }
+
+    function resizeScratchCanvas() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      drawScratchFoil();
+    }
+
+    function drawScratchFoil() {
+      const canvas = document.getElementById('scratch-canvas');
+      if (!scratchCtx || !canvas.width) return;
+      scratchCtx.globalCompositeOperation = 'source-over';
+      const grad = scratchCtx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#006a4e');
+      grad.addColorStop(0.5, '#008c66');
+      grad.addColorStop(1, '#073f2e');
+      scratchCtx.fillStyle = grad;
+      scratchCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+      scratchCtx.fillStyle = 'rgba(255,255,255,0.9)';
+      scratchCtx.font = 'bold 18px sans-serif';
+      scratchCtx.textAlign = 'center';
+      scratchCtx.fillText('✨ এখানে ঘষুন — SCRATCH HERE ✨', canvas.width / 2, canvas.height / 2 + 6);
+    }
+
+    function scratchAt(e) {
+      const canvas = document.getElementById('scratch-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      scratchCtx.globalCompositeOperation = 'destination-out';
+      scratchCtx.beginPath();
+      scratchCtx.arc(x, y, 22, 0, Math.PI * 2);
+      scratchCtx.fill();
+
+      scratchStrokes += 1;
+      if (scratchStrokes > 18 && !scratchRevealed) {
+        revealScratchInstantly();
+      }
+    }
+
+    function revealScratchInstantly() {
+      if (scratchRevealed) return;
+      scratchRevealed = true;
+      const canvas = document.getElementById('scratch-canvas');
+      if (scratchCtx) scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
+      const prize = document.getElementById('scratch-prize-title').textContent;
+      document.getElementById('scratch-status').innerHTML = `🎉 অভিনন্দন! আপনি পেয়েছেন: <strong class="text-metro dark:text-metro-mint">${prize}</strong>`;
+      logEvent('scratch_win', `Scratch & Win: ${prize}`);
+    }
+
+    function resetScratchCard() {
+      const prizes = BRANDS[APP.brand].scratchPrizes;
+      const p = prizes[Math.floor(Math.random() * prizes.length)];
+      document.getElementById('scratch-prize-icon').textContent = p.icon;
+      document.getElementById('scratch-prize-title').textContent = p.title;
+      document.getElementById('scratch-status').textContent = '👆 কার্ডের ওপর ঘষুন...';
+      scratchRevealed = false;
+      scratchStrokes = 0;
+      resizeScratchCanvas();
+    }
+
+    // =========================================================================
+    // 11. DEMO 3: INSTANT OFFER WALLET PASS
+    // =========================================================================
+    function startOfferCountdown() {
+      let seconds = 2 * 3600;
+      const el = document.getElementById('offer-countdown');
+      setInterval(() => {
+        if (seconds > 0) seconds -= 1;
+        const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+        const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        if (el) el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function revealCoupon() {
+      if (APP.couponRevealed) return;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let r4 = '';
+      for (let i = 0; i < 4; i++) r4 += chars[Math.floor(Math.random() * chars.length)];
+      const d4 = Math.floor(1000 + Math.random() * 9000);
+      const prefix = BRANDS[APP.brand].offer.prefix;
+      const code = `${prefix}-${r4}-${d4}`;
+
+      const codeEl = document.getElementById('coupon-code-display');
+      codeEl.textContent = code;
+      codeEl.classList.add('animate-pop-in');
+      document.getElementById('coupon-barcode').classList.remove('hidden');
+      document.getElementById('btn-claim-coupon').disabled = false;
+      APP.couponRevealed = true;
+      logEvent('coupon_reveal', `${BRANDS[APP.brand].name} কুপন আনলক`);
+    }
+
+    function claimCoupon() {
+      if (!APP.couponRevealed || APP.couponClaimed) return;
+      APP.couponClaimed = true;
+      const btn = document.getElementById('btn-claim-coupon');
+      btn.textContent = '✓ Claimed — ডেমো';
+      btn.disabled = true;
+      document.getElementById('coupon-claim-msg').classList.remove('hidden');
+      logEvent('coupon_claim', 'স্টেশন কুপন ক্লেইম', true);
+    }
+
+    // =========================================================================
+    // 12. DEMO 4: CONTEST FORM + GOLDEN TICKET + SIMULATED SMS
+    // =========================================================================
+    function validateBdLead(name, rawPhone) {
+      const cleanPhone = rawPhone.replace(/[\s-]/g, '');
+      if (name.trim().length < 2) return 'অনুগ্রহ করে আপনার নাম লিখুন।';
+      if (!/^01\d{9}$/.test(cleanPhone)) return 'সঠিক 11-digit মোবাইল নম্বর দিন (01 দিয়ে শুরু)।';
+      return null;
+    }
+
+    function showFormError(elId, msg) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.classList.remove('hidden', 'animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    function handleContestSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('contest-name').value;
+      const phone = document.getElementById('contest-phone').value;
+      const station = document.getElementById('contest-station').value || STATIONS[APP.station].name;
+      const err = validateBdLead(name, phone);
+      if (err) {
+        showFormError('contest-error', err);
+        return;
+      }
+
+      document.getElementById('contest-error').classList.add('hidden');
+      const b = BRANDS[APP.brand];
+      const id = `${b.contest.idPrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+      document.getElementById('contest-entry-id').textContent = id;
+      document.getElementById('contest-success-name').textContent = name.trim();
+      document.getElementById('contest-success-station').textContent = station;
+      document.getElementById('contest-form').classList.add('hidden');
+      document.getElementById('contest-success').classList.remove('hidden');
+
+      logEvent('contest_entry', `${b.name} কনটেস্ট এন্ট্রি (${id})`, true);
+      showSmsToast(`অভিনন্দন ${name.trim()}! আপনার ${b.name} Contest ID: ${id} নিশ্চিত হয়েছে। (Simulated SMS)`);
+    }
+
+    function resetContestForm() {
+      document.getElementById('contest-form').reset();
+      document.getElementById('contest-station').value = `${STATIONS[APP.station].name} (${STATIONS[APP.station].bn})`;
+      document.getElementById('contest-success').classList.add('hidden');
+      document.getElementById('contest-form').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 13. DEMO 5: AR PRODUCT SHOWROOM (Camera + Virtual Room + Gestures + Snap)
+    // =========================================================================
+    async function startArCamera() {
+      const btn = document.getElementById('btn-ar-cam');
+      const errBox = document.getElementById('ar-cam-error');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ চালু হচ্ছে…';
+
+      try {
+        stopAllCameras();
+        const stream = await requestCameraStream('environment');
+        APP.arStream = stream;
+        const vid = document.getElementById('ar-video');
+        vid.srcObject = stream;
+        vid.play().catch(() => {});
+        vid.classList.remove('hidden');
+        document.getElementById('ar-virtual-room').classList.add('hidden');
+        activateBikeStage('camera', 'LIVE CAMERA — demo placement');
+        logEvent('ar_camera_start', 'AR ক্যামেরা চালু');
+      } catch (err) {
+        renderCameraDiagnosis('ar-cam-error', err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>📷</span> <span>Camera</span>';
+      }
+    }
+
+    function startArVirtualRoom() {
+      stopAllCameras();
+      document.getElementById('ar-video').classList.add('hidden');
+      document.getElementById('ar-virtual-room').classList.remove('hidden');
+      document.getElementById('ar-cam-error').classList.add('hidden');
+      activateBikeStage('virtual', 'VIRTUAL ROOM — demo scene');
+      logEvent('ar_virtual_room', 'AR ভার্চুয়াল রুম চালু');
+    }
+
+    function activateBikeStage(mode, tagText) {
+      APP.bikeActive = true;
+      APP.bikeMode = mode;
+      document.getElementById('ar-empty').classList.add('hidden');
+      document.getElementById('ar-bike-wrapper').classList.remove('hidden');
+      document.getElementById('ar-floating-controls').classList.remove('hidden');
+      document.getElementById('ar-mode-tag').textContent = tagText;
+      document.getElementById('btn-ar-snap').disabled = false;
+      applyBikeTransform();
+    }
+
+    function applyBikeTransform() {
+      const wrap = document.getElementById('ar-bike-wrapper');
+      const svg = document.getElementById('ar-bike-svg');
+      wrap.style.left = `${APP.bike.x}%`;
+      wrap.style.top = `${APP.bike.y}%`;
+      wrap.style.width = `${APP.bike.w}%`;
+      if (svg) svg.style.transform = `scaleX(${APP.bike.flip})`;
+    }
+
+    function renderArProductSvg(type, colorHex) {
+      const container = document.getElementById('ar-product-visual');
+      if (!container) return;
+
+      if (type === 'router') {
+        container.innerHTML = `
+          <svg id="ar-bike-svg" viewBox="0 0 360 260" class="w-full h-auto drop-shadow-2xl transition-transform duration-150">
+            <rect x="108" y="38" width="144" height="190" rx="28" class="bike-paint" fill="${colorHex}" stroke="#0f172a22" stroke-width="4"/>
+            <rect x="122" y="54" width="116" height="158" rx="18" fill="#0f172a" opacity="0.06"/>
+            <circle cx="180" cy="112" r="24" fill="#00a9e0"/>
+            <text x="180" y="119" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="sans-serif">5G</text>
+            <circle cx="155" cy="164" r="5" fill="#10b981"/>
+            <circle cx="180" cy="164" r="5" fill="#10b981"/>
+            <circle cx="205" cy="164" r="5" fill="#38bdf8"/>
+            <rect x="140" y="192" width="80" height="8" rx="4" fill="#64748b" opacity="0.4"/>
+          </svg>`;
+      } else if (type === 'soundbox') {
+        container.innerHTML = `
+          <svg id="ar-bike-svg" viewBox="0 0 360 260" class="w-full h-auto drop-shadow-2xl transition-transform duration-150">
+            <path d="M112 42 L248 42 L262 222 L98 222 Z" class="bike-paint" fill="${colorHex}" stroke="#00000022" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="128" y="58" width="104" height="92" rx="10" fill="#ffffff"/>
+            <rect x="144" y="72" width="24" height="24" fill="#111827"/><rect x="192" y="72" width="24" height="24" fill="#111827"/>
+            <rect x="144" y="114" width="24" height="24" fill="#111827"/><rect x="174" y="102" width="42" height="36" fill="#e2136e" opacity="0.85"/>
+            <circle cx="180" cy="184" r="22" fill="#00000033"/>
+            <text x="180" y="190" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="sans-serif">bKash</text>
+          </svg>`;
+      } else if (type === 'coffee') {
+        container.innerHTML = `
+          <svg id="ar-bike-svg" viewBox="0 0 360 260" class="w-full h-auto drop-shadow-2xl transition-transform duration-150">
+            <rect x="85" y="110" width="190" height="115" rx="14" fill="#d6b48a" stroke="#78350f" stroke-width="4"/>
+            <rect x="108" y="45" width="46" height="95" rx="12" class="bike-paint" fill="${colorHex}" stroke="#ffffff88" stroke-width="3"/>
+            <rect x="157" y="38" width="46" height="102" rx="12" class="bike-paint" fill="${colorHex}" stroke="#ffffff88" stroke-width="3"/>
+            <rect x="206" y="45" width="46" height="95" rx="12" class="bike-paint" fill="${colorHex}" stroke="#ffffff88" stroke-width="3"/>
+            <rect x="100" y="138" width="160" height="58" rx="8" fill="#3b1d0a"/>
+            <text x="180" y="164" text-anchor="middle" fill="#fde68a" font-size="17" font-weight="800" font-family="sans-serif">METRO BREW</text>
+            <text x="180" y="184" text-anchor="middle" fill="#ffffff" font-size="11" font-family="sans-serif">ICED COFFEE 4-PACK</text>
+          </svg>`;
+      } else {
+        container.innerHTML = `
+          <svg id="ar-bike-svg" viewBox="0 0 420 250" class="w-full h-auto drop-shadow-xl transition-transform duration-150">
+            <g><circle cx="95" cy="182" r="52" fill="#181c1a" stroke="#0c0f0e" stroke-width="6"/><circle cx="95" cy="182" r="32" fill="#2d3431" stroke="#9ca3af" stroke-width="3"/><circle cx="95" cy="182" r="12" fill="#d1d5db"/></g>
+            <g><circle cx="330" cy="182" r="52" fill="#181c1a" stroke="#0c0f0e" stroke-width="6"/><circle cx="330" cy="182" r="32" fill="#2d3431" stroke="#9ca3af" stroke-width="3"/><circle cx="330" cy="182" r="12" fill="#d1d5db"/></g>
+            <path d="M90 176 L195 190 L205 174 L95 164 Z" fill="#6b7280"/>
+            <rect x="165" y="132" width="76" height="54" rx="10" fill="#374151" stroke="#1f2937" stroke-width="3"/>
+            <rect x="180" y="144" width="42" height="28" rx="6" fill="#9ca3af"/>
+            <line x1="275" y1="68" x2="330" y2="182" stroke="#d1d5db" stroke-width="11" stroke-linecap="round"/>
+            <path d="M250 58 L286 58 L294 68" fill="none" stroke="#1f2937" stroke-width="7" stroke-linecap="round"/>
+            <path d="M92 104 Q150 112 200 116 L192 132 L85 124 Z" fill="#111827"/>
+            <path class="bike-paint" d="M192 114 Q225 76 286 84 L305 112 L252 136 L195 132 Z" fill="${colorHex}" stroke="#00000022" stroke-width="2"/>
+            <path class="bike-paint" d="M62 116 L135 120 L155 140 L82 134 Z" fill="${colorHex}"/>
+            <path class="bike-paint" d="M286 146 Q332 118 370 144 L362 152 Q330 132 292 152 Z" fill="${colorHex}"/>
+            <path d="M292 78 L322 86 L312 106 L286 98 Z" fill="#fef08a" stroke="#1f2937" stroke-width="3"/>
+            <path d="M210 105 L278 96" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          </svg>`;
+      }
+      applyBikeTransform();
+    }
+
+    function setBikeColor(hex, label) {
+      APP.bike.colorHex = hex;
+      document.querySelectorAll('#ar-bike-svg .bike-paint').forEach(el => {
+        el.setAttribute('fill', hex);
+      });
+      logEvent('ar_color', `AR রঙ বদল (${label || hex})`);
+    }
+
+    function adjustBikeSize(delta) {
+      APP.bike.w = Math.max(35, Math.min(120, APP.bike.w + delta));
+      applyBikeTransform();
+    }
+
+    function flipBike() {
+      APP.bike.flip *= -1;
+      applyBikeTransform();
+      logEvent('ar_flip', 'AR প্রোডাক্ট ফ্লিপ');
+    }
+
+    function resetBikeTransform() {
+      APP.bike.x = 50; APP.bike.y = 88; APP.bike.w = 72; APP.bike.flip = 1;
+      applyBikeTransform();
+    }
+
+    function toggleBikeProductPanel(forceShow) {
+      const panel = document.getElementById('ar-product-panel');
+      const show = typeof forceShow === 'boolean' ? forceShow : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      if (show) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        logEvent('ar_inspect', 'AR প্রোডাক্ট স্পেসিফিকেশন দেখা');
+      }
+    }
+
+    function initArGestures() {
+      const stage = document.getElementById('ar-stage');
+      const wrap = document.getElementById('ar-bike-wrapper');
+      if (!stage || !wrap) return;
+
+      let dragging = false;
+      let startX = 0, startY = 0, origX = 50, origY = 88, moved = 0;
+      let pinchStartDist = 0, pinchStartW = 72;
+
+      wrap.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        moved = 0;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = APP.bike.x;
+        origY = APP.bike.y;
+        if (!APP.bike.touched) {
+          APP.bike.touched = true;
+          wrap.classList.remove('bike-bob');
+        }
+        wrap.setPointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        const dxPct = ((e.clientX - startX) / rect.width) * 100;
+        const dyPct = ((e.clientY - startY) / rect.height) * 100;
+        moved = Math.hypot(dxPct, dyPct);
+        APP.bike.x = Math.max(8, Math.min(92, origX + dxPct));
+        APP.bike.y = Math.max(30, Math.min(97, origY + dyPct));
+        applyBikeTransform();
+      });
+
+      wrap.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved < 1.2) toggleBikeProductPanel();
+      });
+
+      // Two-finger pinch-to-resize on touch devices
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartW = APP.bike.w;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          APP.bike.w = Math.max(35, Math.min(120, pinchStartW * (dist / pinchStartDist)));
+          applyBikeTransform();
+        }
+      }, { passive: true });
+    }
+
+    function snapArPhoto() {
+      if (!APP.bikeActive) return;
+      const W = 1000, H = 1250;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+
+      const drawBikeAndDownload = () => {
+        const svgEl = document.getElementById('ar-bike-svg');
+        const vb = svgEl && svgEl.viewBox && svgEl.viewBox.baseVal;
+        const aspect = (vb && vb.width > 0) ? (vb.height / vb.width) : (250 / 420);
+
+        const bx = (APP.bike.x / 100) * W;
+        const by = (APP.bike.y / 100) * (H - 90);
+        const bw = (APP.bike.w / 100) * W;
+        const bh = bw * aspect;
+
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(bx, by - 12, bw * 0.4, bh * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const svgData = new XMLSerializer().serializeToString(svgEl);
+        const svgImg = new Image();
+        svgImg.onload = () => {
+          ctx.save();
+          ctx.translate(bx, by - bh / 2);
+          ctx.scale(APP.bike.flip, 1);
+          ctx.drawImage(svgImg, -bw / 2, -bh / 2, bw, bh);
+          ctx.restore();
+
+          ctx.fillStyle = BRANDS[APP.brand].colors.deep;
+          ctx.fillRect(0, H - 86, W, 86);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('AR Demo — Dhaka Metro QR Prototype • Demo placement', W / 2, H - 34);
+
+          const a = document.createElement('a');
+          a.download = 'ar-metro-demo.jpg';
+          a.href = c.toDataURL('image/jpeg', 0.9);
+          a.click();
+          logEvent('ar_snap', 'AR প্রোডাক্ট স্ন্যাপ ডাউনলোড');
+        };
+        svgImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
+      };
+
+      if (APP.bikeMode === 'camera') {
+        const vid = document.getElementById('ar-video');
+        if (vid.videoWidth) {
+          const scale = Math.max(W / vid.videoWidth, H / vid.videoHeight);
+          const dw = vid.videoWidth * scale;
+          const dh = vid.videoHeight * scale;
+          ctx.drawImage(vid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, W, H);
+        }
+        drawBikeAndDownload();
+      } else {
+        const wall = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+        wall.addColorStop(0, '#e8f1ee'); wall.addColorStop(1, '#cfe0da');
+        ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H * 0.62);
+        const floor = ctx.createLinearGradient(0, H * 0.62, 0, H);
+        floor.addColorStop(0, '#9cb0a9'); floor.addColorStop(1, '#60736d');
+        ctx.fillStyle = floor; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+        ctx.fillStyle = '#073f2e'; ctx.fillRect(240, 120, 520, 150);
+        ctx.fillStyle = '#7ef0b2'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('DHAKA METRO • MRT LINE-6', W / 2, 190);
+        ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif';
+        ctx.fillText('VIRTUAL SHOWROOM CONCOURSE', W / 2, 232);
+        drawBikeAndDownload();
+      }
+    }
+
+    function handleRideSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('ride-name').value;
+      const phone = document.getElementById('ride-phone').value;
+      const err = validateBdLead(name, phone);
+      if (err) {
+        showFormError('ride-error', err);
+        return;
+      }
+      document.getElementById('ride-error').classList.add('hidden');
+      const b = BRANDS[APP.brand];
+      const id = `${b.ar.idPrefix}-${Math.floor(100000 + Math.random() * 900000)}`;
+      document.getElementById('ride-booking-id').textContent = id;
+      document.getElementById('ride-form').classList.add('hidden');
+      document.getElementById('ride-success').classList.remove('hidden');
+
+      logEvent('test_ride_book', `${b.name} AR বুকিং (${id})`, true);
+      showSmsToast(`ধন্যবাদ ${name.trim()}! আপনার ${b.name} বুকিং ID: ${id} (${STATIONS[APP.station].name}, আগামীকাল সকাল ১১টা)। (Demo)`);
+    }
+
+    function resetRideForm() {
+      document.getElementById('ride-form').reset();
+      document.getElementById('ride-success').classList.add('hidden');
+      document.getElementById('ride-form').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 14. REAL SCANNABLE QR CODE GENERATION & MODAL
+    // =========================================================================
+    function buildDeepLink(target) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?brand=${APP.brand}&station=${APP.station}#${target}`;
+    }
+
+    function drawQrInto(elId, url, size, label) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(el, {
+            text: url,
+            width: size,
+            height: size,
+            colorDark: '#073f2e',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (e) {}
+      }
+      el.innerHTML = `<div class="text-[10px] font-mono text-slate-500 text-center p-2 border border-dashed rounded-lg">QR<br>#${label || APP.qrTarget}</div>`;
+    }
+
+    function renderAllQrCodes() {
+      ['film', 'selfie', 'offer', 'contest', 'bike'].forEach(key => {
+        drawQrInto(`qr-mini-${key}`, buildDeepLink(key), 68, key);
+      });
+    }
+
+    function openQrModal(target) {
+      APP.qrTarget = target;
+      const b = BRANDS[APP.brand];
+      const titles = {
+        hub: `${b.name} — Metro QR Hub`,
+        film: `Demo 1 — ${b.name} Brand Film`,
+        selfie: `Demo 2 — ${b.name} Selfie & Scratch`,
+        offer: `Demo 3 — ${b.name} Station Pass`,
+        contest: `Demo 4 — ${b.name} Contest`,
+        bike: `Demo 5 — ${b.ar.name} AR`
+      };
+      const url = buildDeepLink(target);
+      document.getElementById('qr-modal-title').textContent = titles[target] || 'Demo Link';
+      document.getElementById('qr-modal-hash').textContent = url;
+      document.getElementById('qr-copy-msg').classList.add('hidden');
+      document.getElementById('qr-modal').classList.remove('hidden');
+      drawQrInto('qr-modal-canvas', url, 176, target);
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function copyCurrentDeepLink() {
+      const text = buildDeepLink(APP.qrTarget);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      document.getElementById('qr-copy-msg').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

@@ -556,6 +556,14 @@
       "dest": "/public/team-miniapp.html"
     },
     {
+      "src": "/metro-qr/?$",
+      "dest": "/public/metro-qr/index.html"
+    },
+    {
+      "src": "/metro-qr/(.*)",
+      "dest": "/public/metro-qr/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/server.js"
     }
