@@ -229,24 +229,24 @@
         </div>
       </button>
 
-      <!-- Controls: Brand Switcher + Station Switcher + Mode Toggle -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+      <!-- Controls: Brand Switcher + Station Switcher + Lang + Mode Toggle -->
+      <div class="flex flex-wrap items-center gap-1 sm:gap-2 ml-auto">
         <!-- Multi-Industry Brand Switcher (Option B) -->
         <div class="relative">
           <label for="brand-select" class="sr-only">ইন্ডাস্ট্রি ও ব্র্যান্ড নির্বাচন করুন</label>
-          <select id="brand-select" onchange="handleBrandChange(this.value)" class="appearance-none bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs sm:text-sm font-bold rounded-xl pl-2.5 pr-6 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
-            <option value="gp" class="text-slate-900">📡 Telco: GP</option>
-            <option value="bkash" class="text-slate-900">💳 FinTech: bKash</option>
-            <option value="auto" class="text-slate-900">🏍️ Auto: MetroRide</option>
-            <option value="retail" class="text-slate-900">☕ Retail: Metro Brew</option>
+          <select id="brand-select" onchange="handleBrandChange(this.value)" class="appearance-none bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-[11px] sm:text-sm font-bold rounded-xl pl-2 pr-5 py-1.5 min-h-[36px] sm:min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300">
+            <option value="gp" class="text-slate-900">📡 GP</option>
+            <option value="bkash" class="text-slate-900">💳 bKash</option>
+            <option value="auto" class="text-slate-900">🏍️ MetroRide</option>
+            <option value="retail" class="text-slate-900">☕ Metro Brew</option>
           </select>
-          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-amber-200">▼</span>
+          <span class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] text-amber-200">▼</span>
         </div>
 
         <!-- Station Switcher -->
         <div class="relative">
           <label for="station-select" class="sr-only">স্টেশন নির্বাচন করুন</label>
-          <select id="station-select" onchange="handleStationChange(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-semibold rounded-xl pl-2.5 pr-6 py-2 min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-metro-mint">
+          <select id="station-select" onchange="handleStationChange(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 border border-white/20 text-white text-[11px] sm:text-sm font-semibold rounded-xl pl-2 pr-5 py-1.5 min-h-[36px] sm:min-h-[40px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-metro-mint">
             <option value="farmgate" class="text-slate-900">📍 Farmgate</option>
             <option value="motijheel" class="text-slate-900">📍 Motijheel</option>
             <option value="agargaon" class="text-slate-900">📍 Agargaon</option>
@@ -254,15 +254,20 @@
             <option value="mirpur10" class="text-slate-900">📍 Mirpur-10</option>
             <option value="uttara" class="text-slate-900">📍 Uttara North</option>
           </select>
-          <span class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-emerald-200">▼</span>
+          <span class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] text-emerald-200">▼</span>
         </div>
 
+        <!-- BN / EN Bilingual Toggle -->
+        <button id="lang-toggle-btn" onclick="toggleLang()" type="button" aria-label="Switch language" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] sm:text-xs font-bold text-white min-h-[36px] sm:min-h-[40px] transition-colors">
+          EN
+        </button>
+
         <!-- Passenger / Advertiser Mode Toggle -->
-        <div class="inline-flex bg-black/25 p-1 rounded-xl border border-white/10" role="tablist" aria-label="View mode">
-          <button id="mode-btn-passenger" onclick="setAppMode('passenger')" role="tab" aria-selected="true" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-metro-deep shadow-sm min-h-[34px]">
+        <div class="inline-flex bg-black/25 p-0.5 sm:p-1 rounded-xl border border-white/10" role="tablist" aria-label="View mode">
+          <button id="mode-btn-passenger" onclick="setAppMode('passenger')" role="tab" aria-selected="true" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-white text-metro-deep shadow-sm min-h-[32px] sm:min-h-[34px]">
             👤 Passenger
           </button>
-          <button id="mode-btn-dashboard" onclick="setAppMode('dashboard')" role="tab" aria-selected="false" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-emerald-100 hover:text-white min-h-[34px] flex items-center gap-1">
+          <button id="mode-btn-dashboard" onclick="setAppMode('dashboard')" role="tab" aria-selected="false" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-emerald-100 hover:text-white min-h-[32px] sm:min-h-[34px] flex items-center gap-1">
             📊 Dashboard
             <span id="dash-badge" class="hidden w-2 h-2 rounded-full bg-metro-mint"></span>
           </button>
@@ -318,7 +323,7 @@
                 <span class="w-2 h-2 rounded-full bg-metro-mint animate-pulse-dot"></span>
                 <span id="hub-hero-badge">GRAMEENPHONE × DHAKA METRO • INTERACTIVE DEMO</span>
               </div>
-              <h1 class="text-3xl sm:text-5xl font-bold leading-tight">
+              <h1 id="hub-main-heading" class="text-3xl sm:text-5xl font-bold leading-tight">
                 Scan করে <span class="text-metro-mint">অভিজ্ঞতা</span> নিন
               </h1>
               <p id="hub-hero-desc" class="text-sm sm:text-base text-emerald-50/90 max-w-2xl leading-relaxed">
@@ -329,7 +334,7 @@
                   🎟️ <span id="hub-primary-cta">স্টেশন অফার দেখুন</span>
                 </button>
                 <button onclick="setAppMode('dashboard')" class="pressable bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 text-white font-semibold text-sm sm:text-base px-5 py-3 rounded-2xl min-h-[46px] flex items-center gap-2">
-                  📊 লাইভ ড্যাশবোর্ড দেখুন
+                  📊 <span id="hub-dash-cta">লাইভ ড্যাশবোর্ড দেখুন</span>
                 </button>
               </div>
             </div>
@@ -553,6 +558,11 @@
               <p id="reel-caption" class="text-sm font-semibold text-metro-mint mt-2 min-h-[40px] flex items-center justify-center transition-opacity">
                 «স্বপ্ন যাবে বাড়ী» — মেট্রোর প্রতিটি যাত্রায় থাকুক প্রিয়জনের সাথে সংযোগ
               </p>
+              <div class="flex items-center justify-center gap-2 mt-2">
+                <button type="button" onclick="stepReelStory(-1)" aria-label="Previous story slide" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">‹</button>
+                <span id="reel-step-indicator" class="text-[10px] font-mono text-white/75">1 / 3</span>
+                <button type="button" onclick="stepReelStory(1)" aria-label="Next story slide" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold">›</button>
+              </div>
             </div>
 
             <!-- Big Tactile YouTube Handoff Play Button -->
@@ -560,7 +570,7 @@
               <div class="w-20 h-20 rounded-full bg-[#e62117] group-hover:scale-105 transition-transform flex items-center justify-center shadow-[0_0_35px_rgba(230,33,23,0.55)] border-4 border-white/25">
                 <span class="text-3xl ml-1 text-white">▶</span>
               </div>
-              <span class="mt-3 text-base font-bold">YouTube-এ সম্পূর্ণ ফিল্ম দেখুন ↗</span>
+              <span id="film-yt-label" class="mt-3 text-base font-bold">YouTube-এ সম্পূর্ণ ফিল্ম দেখুন ↗</span>
               <span class="text-xs text-emerald-200/80">YouTube অ্যাপ বা ব্রাউজারে খুলবে</span>
             </a>
           </div>
@@ -751,6 +761,11 @@
             <div class="bg-black/25 border border-white/20 rounded-2xl p-4 text-center space-y-2">
               <div id="coupon-code-display" class="font-mono text-2xl sm:text-3xl font-extrabold tracking-[0.12em] text-amber-300">
                 •••• ••••
+              </div>
+              <div id="coupon-copy-wrap" class="hidden pt-1">
+                <button type="button" id="btn-copy-coupon" onclick="copyCouponCode()" class="pressable inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl">
+                  📋 কোড কপি করুন
+                </button>
               </div>
               <!-- Simulated Barcode (shown after reveal) -->
               <div id="coupon-barcode" class="hidden pt-1 flex flex-col items-center">
@@ -1255,7 +1270,7 @@
         campaign: 'bKash Tap & Commute Cashback Drive',
         film: {
           desc: 'bKash «সম্ভব» মেট্রো ক্যাম্পেইন — ক্যাশলেস যাতায়াত ও ইনস্ট্যান্ট ক্যাশব্যাকের গল্প।',
-          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          yt: 'https://www.youtube.com/results?search_query=bkash+official+tvc+bangladesh',
           cta: '২০% ইনস্ট্যান্ট ক্যাশব্যাক নিন',
           captions: [
             'মেট্রো থেকে নেমেই bKash পেমেন্টে ২০% ইনস্ট্যান্ট ক্যাশব্যাক!',
@@ -1309,7 +1324,7 @@
         campaign: 'MetroRide Commuter 150 Launch',
         film: {
           desc: 'MetroRide Commuter 150 — ঢাকার প্রতিদিনের যাতায়াতের জন্য তৈরি নতুন ১৫০ সিসি বাইকের টিজার।',
-          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          yt: 'https://www.youtube.com/results?search_query=commuter+motorcycle+bangladesh+tvc',
           cta: '৳৫,০০০ বুকিং ডিসকাউন্ট নিন',
           captions: [
             'MetroRide 150 — ৫৫ কিমি/লিটার মাইলেজ ও স্মার্ট ডিজাইন',
@@ -1363,7 +1378,7 @@
         campaign: 'Metro Brew Morning Rush Sampling',
         film: {
           desc: 'Metro Brew Iced Latte — অফিসের পথে মেট্রো স্টেশনেই রিফ্রেশিং কোল্ড কফির স্বাদ।',
-          yt: 'https://www.youtube.com/watch?v=ciBnbRssHno',
+          yt: 'https://www.youtube.com/results?search_query=iced+coffee+commercial+bangladesh',
           cta: 'Buy 1 Get 1 কফি পাস নিন',
           captions: [
             'সকালের মেট্রো যাত্রা শুরু হোক Metro Brew Iced Latte দিয়ে!',
@@ -1419,6 +1434,7 @@
     };
 
     const APP = {
+      lang: 'bn',        // 'bn' | 'en'
       brand: 'gp',       // 'gp' | 'bkash' | 'auto' | 'retail'
       mode: 'passenger', // 'passenger' | 'dashboard'
       view: 'hub',       // 'hub' | 'film' | 'selfie' | 'offer' | 'contest' | 'bike'
@@ -1618,13 +1634,14 @@
       document.getElementById('film-brand-name').textContent = b.name;
       document.getElementById('film-cta-text').textContent = b.film.cta;
       document.getElementById('film-yt-link').href = b.film.yt;
-      document.getElementById('reel-caption').textContent = b.film.captions[0];
+      renderReelSlide(0);
 
       // Demo 2: Selfie & Scratch
       document.getElementById('selfie-brand-badge').textContent = `${b.name} × Metro`;
       document.getElementById('frame-top-brand').textContent = b.name.toLowerCase();
-      document.getElementById('selfie-frame-overlay').style.borderColor = b.colors.accent;
-      document.getElementById('frame-top-bar').style.backgroundColor = b.colors.accent;
+      document.getElementById('frame-btn-gp').textContent = `${b.short} Line-6`;
+      document.getElementById('frame-btn-metro').textContent = `${b.name} Express`;
+      selectSelfieFrame(APP.selfieFrame || 'gp');
       document.getElementById('selfie-stickers-bar').innerHTML = b.stickers.map(st => `
         <button onclick="addSelfieSticker('${st}')" class="pressable text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-3 py-2 rounded-xl min-h-[40px]">${st}</button>
       `).join('') + `<button onclick="clearSelfieStickers()" class="pressable text-xs font-semibold text-red-600 dark:text-red-400 px-2.5 py-2 rounded-xl min-h-[40px]">✕ সরান</button>`;
@@ -1638,6 +1655,7 @@
       APP.couponClaimed = false;
       document.getElementById('coupon-code-display').textContent = '•••• ••••';
       document.getElementById('coupon-barcode').classList.add('hidden');
+      document.getElementById('coupon-copy-wrap').classList.add('hidden');
       document.getElementById('coupon-claim-msg').classList.add('hidden');
       const claimBtn = document.getElementById('btn-claim-coupon');
       claimBtn.textContent = 'Claim করুন';
@@ -1672,6 +1690,7 @@
       // Refresh Station Stores & Real QR Codes
       handleStationChange(APP.station, false);
       renderAllQrCodes();
+      if (APP.lang === 'en') applyLanguage('en');
       if (logIt) {
         logEvent('brand_switch', `ইন্ডাস্ট্রি সুইচ: ${b.name} (${b.industry})`);
       }
@@ -1695,15 +1714,21 @@
       // Render Brand + Station Aware Nearest Demo Outlets in Demo 3
       const storeList = document.getElementById('nearest-stores-list');
       if (storeList) {
-        storeList.innerHTML = st.exits.map((exit, idx) => `
+        storeList.innerHTML = st.exits.map((exit, idx) => {
+          const mapQuery = encodeURIComponent(`${st.name} Metro Station Dhaka Bangladesh`);
+          const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+          return `
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#101815] border border-slate-200/80 dark:border-slate-800 flex items-start justify-between gap-3">
             <div>
               <div class="font-bold text-sm">${b.offer.outletPrefix}, ${st.name}</div>
               <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${exit}</div>
             </div>
-            <span class="shrink-0 text-[11px] font-bold text-metro dark:text-metro-mint bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">${st.dists[idx]}</span>
-          </div>
-        `).join('');
+            <div class="shrink-0 flex flex-col items-end gap-1.5">
+              <span class="text-[11px] font-bold text-metro dark:text-metro-mint bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">${st.dists[idx]}</span>
+              <a href="${mapUrl}" target="_blank" rel="noopener" onclick="logEvent('offer_map_open', '${st.name} ম্যাপ ওপেন')" class="text-[11px] font-bold text-gp hover:underline">📍 Map ↗</a>
+            </div>
+          </div>`;
+        }).join('');
       }
 
       renderAllQrCodes();
@@ -1910,20 +1935,74 @@
     }
 
     // =========================================================================
-    // 8. DEMO 1: VERTICAL FILM STORYBOARD
+    // 8. DEMO 1: VERTICAL FILM STORYBOARD & BILINGUAL (BN / EN) TOGGLE
     // =========================================================================
+    let reelIdx = 0;
+    let reelTimer = null;
+
+    function renderReelSlide(idx) {
+      const captions = BRANDS[APP.brand].film.captions;
+      reelIdx = ((idx % captions.length) + captions.length) % captions.length;
+      const capEl = document.getElementById('reel-caption');
+      if (capEl) capEl.textContent = captions[reelIdx];
+      const indEl = document.getElementById('reel-step-indicator');
+      if (indEl) indEl.textContent = `${reelIdx + 1} / ${captions.length}`;
+      [0, 1, 2].forEach(i => {
+        const bar = document.getElementById(`reel-bar-${i}`);
+        if (bar) bar.style.width = i <= reelIdx ? '100%' : '0%';
+      });
+    }
+
+    function stepReelStory(delta) {
+      renderReelSlide(reelIdx + delta);
+      clearInterval(reelTimer);
+      reelTimer = setInterval(() => renderReelSlide(reelIdx + 1), 4200);
+    }
+
     function startReelStoryboard() {
-      let idx = 0;
-      setInterval(() => {
-        const captions = BRANDS[APP.brand].film.captions;
-        idx = (idx + 1) % captions.length;
-        const capEl = document.getElementById('reel-caption');
-        if (capEl) capEl.textContent = captions[idx];
-        [0, 1, 2].forEach(i => {
-          const bar = document.getElementById(`reel-bar-${i}`);
-          if (bar) bar.style.width = i <= idx ? '100%' : '0%';
-        });
-      }, 4200);
+      renderReelSlide(0);
+      clearInterval(reelTimer);
+      reelTimer = setInterval(() => renderReelSlide(reelIdx + 1), 4200);
+    }
+
+    function toggleLang() {
+      APP.lang = APP.lang === 'bn' ? 'en' : 'bn';
+      applyLanguage(APP.lang);
+      logEvent('lang_toggle', `Language switched: ${APP.lang.toUpperCase()}`);
+    }
+
+    function applyLanguage(lang) {
+      const isEn = lang === 'en';
+      const btn = document.getElementById('lang-toggle-btn');
+      if (btn) btn.textContent = isEn ? 'বাংলা' : 'EN';
+
+      const heroTitle = document.getElementById('hub-main-heading');
+      if (heroTitle) {
+        heroTitle.innerHTML = isEn
+          ? 'Scan for an <span class="text-metro-mint">Interactive</span> Experience'
+          : 'Scan করে <span class="text-metro-mint">অভিজ্ঞতা</span> নিন';
+      }
+      const heroDesc = document.getElementById('hub-hero-desc');
+      if (heroDesc) {
+        heroDesc.textContent = isEn
+          ? 'Scan any station poster or screen-door QR to launch a full zero-install brand experience. Switch Brand & Station above to pitch any industry live.'
+          : 'স্টেশন পোস্টার বা স্ক্রিন ডোরের QR স্ক্যান করলেই অ্যাপ ইনস্টল ছাড়া যাত্রীর ফোনে খুলবে পূর্ণাঙ্গ ব্র্যান্ড অভিজ্ঞতা। উপরে ব্র্যান্ড ও স্টেশন বদলে যেকোনো ইন্ডাস্ট্রির জন্য লাইভ পিচ করুন।';
+      }
+      const dashCta = document.getElementById('hub-dash-cta');
+      if (dashCta) dashCta.textContent = isEn ? 'View Live Dashboard' : 'লাইভ ড্যাশবোর্ড দেখুন';
+
+      const ytLabel = document.getElementById('film-yt-label');
+      if (ytLabel) ytLabel.textContent = isEn ? 'Watch Full Brand Film on YouTube ↗' : 'YouTube-এ সম্পূর্ণ ফিল্ম দেখুন ↗';
+
+      const copyBtn = document.getElementById('btn-copy-coupon');
+      if (copyBtn) copyBtn.textContent = isEn ? '📋 Copy Code' : '📋 কোড কপি করুন';
+
+      const arHeading = document.getElementById('ar-heading');
+      if (arHeading && isEn) {
+        arHeading.textContent = `Place ${BRANDS[APP.brand].ar.name} in AR ${BRANDS[APP.brand].ar.icon}`;
+      } else if (arHeading) {
+        arHeading.textContent = BRANDS[APP.brand].ar.heading;
+      }
     }
 
     // =========================================================================
@@ -1942,15 +2021,34 @@
       if (!isBooth) setTimeout(resizeScratchCanvas, 50);
     }
 
-    const FRAME_STYLES = {
-      gp: { border: '#00a9e0', barBg: '#00a9e0', title: 'আমি মেট্রোতে! • Scan • Snap • Share', sub: 'Demo frame — Grameenphone × Dhaka Metro' },
-      metro: { border: '#006a4e', barBg: '#006a4e', title: 'স্বপ্ন যাবে বাড়ী • MRT Line-6', sub: 'Grameenphone × Dhaka Metro Rail' },
-      gold: { border: '#f2a900', barBg: '#073f2e', title: 'DHAKA EXPRESS • মেট্রো রাইডার', sub: 'Limited Edition Metro Frame (Demo)' }
-    };
+    function getSelfieFrameConfig(key) {
+      const b = BRANDS[APP.brand];
+      const map = {
+        gp: {
+          border: b.colors.accent,
+          barBg: b.colors.accent,
+          title: `আমি মেট্রোতে! • ${b.name} × Line-6`,
+          sub: `Demo frame — ${b.name} × Dhaka Metro`
+        },
+        metro: {
+          border: b.colors.main,
+          barBg: b.colors.main,
+          title: `${b.short} EXPRESS • MRT Line-6`,
+          sub: `${b.name} × Dhaka Metro Rail`
+        },
+        gold: {
+          border: '#f2a900',
+          barBg: b.colors.deep,
+          title: 'DHAKA EXPRESS • মেট্রো রাইডার',
+          sub: `Limited Edition ${b.name} Frame (Demo)`
+        }
+      };
+      return map[key] || map.gp;
+    }
 
     function selectSelfieFrame(key) {
       APP.selfieFrame = key;
-      const cfg = FRAME_STYLES[key];
+      const cfg = getSelfieFrameConfig(key);
       const overlay = document.getElementById('selfie-frame-overlay');
       overlay.style.borderColor = cfg.border;
       document.getElementById('frame-top-bar').style.backgroundColor = cfg.barBg;
@@ -2094,7 +2192,65 @@
       }).join('');
     }
 
-    function downloadSelfieComposite() {
+    async function shareOrDownloadCanvas(canvas, filename, title, text) {
+      const triggerDownload = () => {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/jpeg', 0.9);
+        link.click();
+      };
+
+      if (navigator.share && typeof File !== 'undefined' && canvas.toBlob) {
+        try {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+          if (blob) {
+            const file = new File([blob], filename, { type: 'image/jpeg' });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              await navigator.share({ title, text, files: [file] });
+              return;
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      triggerDownload();
+    }
+
+    function drawStickerPill(ctx, text, anchor, W, H) {
+      ctx.save();
+      ctx.font = 'bold 26px "Hind Siliguri", "Noto Sans Bengali", sans-serif';
+      const padX = 24;
+      const pillH = 54;
+      const textW = ctx.measureText(text).width;
+      const pillW = textW + padX * 2;
+      let x = 52;
+      let y = 148;
+      if (anchor.right) x = W - 52 - pillW;
+      if (anchor.bottom) y = H - 220;
+
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = 'rgba(255,255,255,0.96)';
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, pillW, pillH, 27);
+      } else {
+        ctx.rect(x, y, pillW, pillH);
+      }
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + padX, y + pillH / 2 + 1);
+      ctx.restore();
+    }
+
+    async function downloadSelfieComposite() {
       const img = document.getElementById('selfie-img');
       if (!APP.selfieImageLoaded || !img.src) return;
 
@@ -2102,13 +2258,19 @@
       const c = document.createElement('canvas');
       c.width = W; c.height = H;
       const ctx = c.getContext('2d');
-      const cfg = FRAME_STYLES[APP.selfieFrame];
+      const cfg = getSelfieFrameConfig(APP.selfieFrame);
+      const b = BRANDS[APP.brand];
 
       // Cover-fit photo
       const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
       ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      // Composite placed stickers onto exported JPG
+      APP.selfieStickers.forEach((txt, i) => {
+        drawStickerPill(ctx, txt, STICKER_POS[i % STICKER_POS.length], W, H);
+      });
 
       // Frame border
       ctx.strokeStyle = cfg.border;
@@ -2121,7 +2283,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 30px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(BRANDS[APP.brand].name.toLowerCase(), 44, 67);
+      ctx.fillText(b.name.toLowerCase(), 44, 67);
       ctx.textAlign = 'right';
       ctx.fillText('Dhaka Metro • Line-6', W - 44, 67);
 
@@ -2131,17 +2293,19 @@
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('আমি মেট্রোতে! • Scan • Snap • Share', W / 2, H - 78);
+      ctx.fillText(cfg.title, W / 2, H - 78);
       ctx.font = '22px sans-serif';
       ctx.fillStyle = '#d1fae5';
       ctx.fillText(cfg.sub, W / 2, H - 38);
 
-      const link = document.createElement('a');
-      link.download = 'metro-selfie-demo.jpg';
-      link.href = c.toDataURL('image/jpeg', 0.9);
-      link.click();
+      await shareOrDownloadCanvas(
+        c,
+        `metro-selfie-${APP.brand}.jpg`,
+        `${b.name} × Dhaka Metro`,
+        `Check out my ${b.name} Dhaka Metro Line-6 selfie!`
+      );
 
-      logEvent('selfie_download', 'ব্র্যান্ডেড সেলফি ডাউনলোড');
+      logEvent('selfie_download', `${b.name} সেলফি শেয়ার/ডাউনলোড`);
     }
 
     // =========================================================================
@@ -2260,9 +2424,28 @@
       codeEl.textContent = code;
       codeEl.classList.add('animate-pop-in');
       document.getElementById('coupon-barcode').classList.remove('hidden');
+      document.getElementById('coupon-copy-wrap').classList.remove('hidden');
+      const copyBtn = document.getElementById('btn-copy-coupon');
+      if (copyBtn) copyBtn.textContent = APP.lang === 'en' ? '📋 Copy Code' : '📋 কোড কপি করুন';
       document.getElementById('btn-claim-coupon').disabled = false;
       APP.couponRevealed = true;
       logEvent('coupon_reveal', `${BRANDS[APP.brand].name} কুপন আনলক`);
+    }
+
+    function copyCouponCode() {
+      if (!APP.couponRevealed) return;
+      const code = document.getElementById('coupon-code-display').textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      const btn = document.getElementById('btn-copy-coupon');
+      if (btn) {
+        btn.textContent = APP.lang === 'en' ? '✓ Copied!' : '✓ কপি হয়েছে!';
+        setTimeout(() => {
+          btn.textContent = APP.lang === 'en' ? '📋 Copy Code' : '📋 কোড কপি করুন';
+        }, 2000);
+      }
+      logEvent('coupon_copy', `কুপন কোড কপি (${code})`);
     }
 
     function claimCoupon() {
@@ -2562,7 +2745,7 @@
 
         const svgData = new XMLSerializer().serializeToString(svgEl);
         const svgImg = new Image();
-        svgImg.onload = () => {
+        svgImg.onload = async () => {
           ctx.save();
           ctx.translate(bx, by - bh / 2);
           ctx.scale(APP.bike.flip, 1);
@@ -2576,11 +2759,13 @@
           ctx.textAlign = 'center';
           ctx.fillText('AR Demo — Dhaka Metro QR Prototype • Demo placement', W / 2, H - 34);
 
-          const a = document.createElement('a');
-          a.download = 'ar-metro-demo.jpg';
-          a.href = c.toDataURL('image/jpeg', 0.9);
-          a.click();
-          logEvent('ar_snap', 'AR প্রোডাক্ট স্ন্যাপ ডাউনলোড');
+          await shareOrDownloadCanvas(
+            c,
+            `ar-${APP.brand}-demo.jpg`,
+            `${BRANDS[APP.brand].ar.name} AR Preview`,
+            `Placed ${BRANDS[APP.brand].ar.name} in Dhaka Metro AR Showroom!`
+          );
+          logEvent('ar_snap', 'AR প্রোডাক্ট স্ন্যাপ শেয়ার/ডাউনলোড');
         };
         svgImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
       };
