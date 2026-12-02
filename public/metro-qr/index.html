@@ -14,6 +14,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lightweight QR Code Generator for real scannable deep-links -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Three.js for real-time 3D PBR Product Showroom in Demo 5 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'media',
@@ -260,6 +262,11 @@
         <!-- BN / EN Bilingual Toggle -->
         <button id="lang-toggle-btn" onclick="toggleLang()" type="button" aria-label="Switch language" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] sm:text-xs font-bold text-white min-h-[36px] sm:min-h-[40px] transition-colors">
           EN
+        </button>
+
+        <!-- 30s Custom Pitch Setup Trigger -->
+        <button id="pitch-open-btn" onclick="openPitchModal()" type="button" aria-label="Custom Brand Pitch Setup" class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-[11px] sm:text-xs font-bold text-amber-100 min-h-[36px] sm:min-h-[40px] transition-colors">
+          ⚡ Pitch
         </button>
 
         <!-- Passenger / Advertiser Mode Toggle -->
@@ -820,6 +827,24 @@
             <!-- Populated dynamically by JS based on selected station -->
           </div>
         </div>
+
+        <!-- Stateless Gemini AI Station & Offer Concierge -->
+        <div class="bg-white dark:bg-[#151e1b] border border-emerald-200 dark:border-emerald-800 rounded-3xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-1.5"><span>🤖</span> <span>AI স্টেশন ও অফার অ্যাসিস্ট্যান্ট</span></h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">বাংলা বা ইংরেজিতে যেকোনো প্রশ্ন করুন (Powered by Gemini AI)</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-metro dark:text-metro-mint">Stateless AI</span>
+          </div>
+          <form onsubmit="askAiConcierge(event)" class="flex gap-2">
+            <input id="ai-concierge-input" type="text" placeholder="যেমন: এক্সিট থেকে কত দূর? কিস্তি বা অফার কীভাবে নেব?" class="flex-1 bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs min-h-[42px]">
+            <button type="submit" id="btn-ai-concierge" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-xs px-4 py-2 rounded-xl min-h-[42px]">
+              জিজ্ঞাসা করুন
+            </button>
+          </form>
+          <div id="ai-concierge-reply" class="hidden text-xs bg-emerald-50/70 dark:bg-[#10211a] border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 leading-relaxed"></div>
+        </div>
       </section>
 
       <!-- ================================================================= -->
@@ -968,12 +993,13 @@
             <div id="ar-floating-controls" class="hidden absolute bottom-3 left-3 right-3 z-30 flex items-center justify-between gap-2 bg-black/55 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2 text-white">
               <!-- Dynamic Color Swatches -->
               <div id="ar-swatches-bar" class="flex items-center gap-2"></div>
-              <!-- Size / Flip / Reset -->
+              <!-- Size / Rotate 3D / Flip / Reset -->
               <div class="flex items-center gap-1.5">
-                <button onclick="adjustBikeSize(-8)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">−</button>
-                <button onclick="adjustBikeSize(8)" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">＋</button>
-                <button onclick="flipBike()" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">⟳ Flip</button>
-                <button onclick="resetBikeTransform()" class="h-9 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">↺</button>
+                <button onclick="adjustBikeSize(-8)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">−</button>
+                <button onclick="adjustBikeSize(8)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 hover:bg-white/25 font-bold text-base pressable">＋</button>
+                <button onclick="rotate3dProduct(0.65)" class="h-8 sm:h-9 px-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable" title="Rotate 3D">⟳ 3D</button>
+                <button onclick="flipBike()" class="h-8 sm:h-9 px-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">⇄</button>
+                <button onclick="resetBikeTransform()" class="h-8 sm:h-9 px-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold pressable">↺</button>
               </div>
             </div>
           </div>
@@ -1053,9 +1079,17 @@
             Campaign: <strong id="dash-campaign-name">Grameenphone MRT Line-6 Q4</strong> • আপনি Passenger View-এ যে অ্যাকশন নিয়েছেন, তা এখানে লাইভ আপডেট হচ্ছে।
           </p>
         </div>
-        <button onclick="setAppMode('passenger')" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl min-h-[44px] self-start sm:self-center">
-          ← Passenger View-এ ফিরুন
-        </button>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <button onclick="exportDashboardCsv()" class="pressable bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl min-h-[42px]">
+            📥 Export CSV
+          </button>
+          <button onclick="resetDemoSession()" class="pressable bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 font-bold text-xs px-3.5 py-2.5 rounded-xl min-h-[42px]">
+            ↺ Reset
+          </button>
+          <button onclick="setAppMode('passenger')" class="pressable bg-metro hover:bg-metro-dark text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl min-h-[42px]">
+            ← Passenger View
+          </button>
+        </div>
       </div>
 
       <!-- 4 KPI Cards -->
@@ -1125,6 +1159,37 @@
         </div>
       </div>
 
+      <!-- Experience Breakdown & Peak Commuter Rush + AI Campaign Brief -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">Experience Breakdown</h3>
+          <div id="dash-exp-bars" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="lg:col-span-4 bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-bold">Peak Commuter Rush Hours</h3>
+          <div class="space-y-2.5 text-xs">
+            <div class="space-y-1"><div class="flex justify-between"><span>🌅 Morning Rush (8–10 AM)</span><span class="font-bold">38%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-metro w-[38%] rounded-full"></div></div></div>
+            <div class="space-y-1"><div class="flex justify-between"><span>☀️ Midday (11 AM–4 PM)</span><span class="font-bold">22%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gp w-[22%] rounded-full"></div></div></div>
+            <div class="space-y-1"><div class="flex justify-between"><span>🌆 Evening Rush (5–8 PM)</span><span class="font-bold">32%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gold w-[32%] rounded-full"></div></div></div>
+            <div class="space-y-1"><div class="flex justify-between"><span>🌙 Late Evening (8–10 PM)</span><span class="font-bold">8%</span></div><div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-slate-400 w-[8%] rounded-full"></div></div></div>
+          </div>
+        </div>
+        <div class="lg:col-span-4 bg-white dark:bg-[#151e1b] border border-emerald-200 dark:border-emerald-800 rounded-3xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">✨ AI Campaign Brief</h3>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-metro dark:text-metro-mint">Gemini AI</span>
+            </div>
+            <div id="dash-ai-brief" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              বর্তমান সেশনের স্টেশন ডেটা ও এনগেজমেন্ট অনুযায়ী AI মিডিয়া-প্ল্যানিং পরামর্শ পেতে নিচের বাটনে ট্যাপ করুন।
+            </div>
+          </div>
+          <button type="button" id="btn-ai-insights" onclick="generateAiInsights()" class="pressable w-full bg-slate-900 dark:bg-emerald-900 text-white text-xs font-bold py-2.5 px-3 rounded-xl min-h-[40px]">
+            ✨ Generate AI Pitch Brief
+          </button>
+        </div>
+      </div>
+
       <!-- Interactive Campaign ROI Estimator -->
       <div class="bg-gradient-to-br from-metro-deep to-metro text-white rounded-3xl p-5 sm:p-6 shadow-lg space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1179,6 +1244,66 @@
         <button onclick="closeQrModal()" class="pressable bg-slate-100 dark:bg-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl min-h-[42px]">বন্ধ করুন</button>
       </div>
       <p id="qr-copy-msg" class="hidden text-xs font-bold text-metro dark:text-metro-mint">✓ লিংক কপি হয়েছে!</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 30-SECOND CUSTOM PITCH CONFIGURATOR MODAL (#pitch-modal)              -->
+  <!-- ===================================================================== -->
+  <div id="pitch-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closePitchModal()">
+    <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">⚡ 30-Second Sales Pitch Mode</span>
+          <h3 class="text-lg font-bold">Custom Client Brand Setup</h3>
+        </div>
+        <button onclick="closePitchModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none p-1">×</button>
+      </div>
+
+      <form onsubmit="applyCustomPitch(event)" class="space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="pitch-brand-name" class="block text-xs font-bold mb-1">Brand Name</label>
+            <input id="pitch-brand-name" type="text" value="Walton" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label for="pitch-industry" class="block text-xs font-bold mb-1">Industry</label>
+            <input id="pitch-industry" type="text" value="Consumer Electronics" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="pitch-color" class="block text-xs font-bold mb-1">Accent Color</label>
+            <input id="pitch-color" type="color" value="#0077b6" class="w-full h-[42px] bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl p-1 cursor-pointer">
+          </div>
+          <div class="col-span-2">
+            <label for="pitch-offer" class="block text-xs font-bold mb-1">Station Offer Headline</label>
+            <input id="pitch-offer" type="text" value="৳১,০০০ ইনস্ট্যান্ট ছাড়" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="pitch-prod-name" class="block text-xs font-bold mb-1">AR Product Name</label>
+            <input id="pitch-prod-name" type="text" value="Walton Smart QLED TV" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label for="pitch-prod-price" class="block text-xs font-bold mb-1">AR Product Price</label>
+            <input id="pitch-prod-price" type="text" value="৳42,900" class="w-full bg-slate-50 dark:bg-[#101815] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="btn-ai-pitch" onclick="generateAiPitch()" class="pressable flex-1 bg-slate-900 dark:bg-emerald-900 text-white font-bold py-2.5 px-3 rounded-xl min-h-[44px]">
+            ✨ AI Auto-Fill Pitch
+          </button>
+          <button type="submit" class="pressable flex-1 bg-metro hover:bg-metro-dark text-white font-bold py-2.5 px-3 rounded-xl min-h-[44px]">
+            ⚡ Apply & Update QRs
+          </button>
+        </div>
+        <p id="ai-pitch-status" class="hidden text-[11px] text-center text-metro dark:text-metro-mint font-semibold"></p>
+      </form>
     </div>
   </div>
 
@@ -1425,17 +1550,29 @@
     };
 
     const STATIONS = {
-      farmgate: { name: 'Farmgate', bn: 'ফার্মগেট', baseScans: 312, exits: ['Metro Station Exit 2 এর কাছে', 'Exit 1 (খামারবাড়ি মোড়)'], dists: ['৩৫০ মিটার • ৩ মিনিট', '৪৫০ মিটার • ৫ মিনিট'] },
-      motijheel: { name: 'Motijheel', bn: 'মতিঝিল', baseScans: 286, exits: ['Metro Exit 3 (শাপলা চত্বর)', 'Exit 2 (দিলকুশা রোড)'], dists: ['৩০০ মিটার • ৩ মিনিট', '৪২০ মিটার • ৫ মিনিট'] },
+      uttara: { name: 'Uttara North', bn: 'উত্তরা উত্তর', baseScans: 148, exits: ['Metro Exit 1 (দিয়াবাড়ি)', 'Exit 2 (খালপাড় রোড)'], dists: ['৩২০ মিটার • ৪ মিনিট', '৬০০ মিটার • ৭ মিনিট'] },
+      uttaracenter: { name: 'Uttara Center', bn: 'উত্তরা সেন্টার', baseScans: 94, exits: ['Metro Exit 1 (সেক্টর ১৮)', 'Exit 2 (বৌবাজার মোড়)'], dists: ['২৮০ মিটার • ৩ মিনিট', '৪৫০ মিটার • ৫ মিনিট'] },
+      uttarasouth: { name: 'Uttara South', bn: 'উত্তরা দক্ষিণ', baseScans: 108, exits: ['Metro Exit 1 (দিয়াবাড়ি রোড)', 'Exit 2 (সেক্টর ১৬)'], dists: ['৩০০ মিটার • ৩ মিনিট', '৪৮০ মিটার • ৫ মিনিট'] },
+      pallabi: { name: 'Pallabi', bn: 'পল্লবী', baseScans: 136, exits: ['Metro Exit 1 (মিরপুর ১২ রোড)', 'Exit 2 (সাগুফতা মোড়)'], dists: ['২৫০ মিটার • ৩ মিনিট', '৪২০ মিটার • ৫ মিনিট'] },
+      mirpur11: { name: 'Mirpur-11', bn: 'মিরপুর-১১', baseScans: 144, exits: ['Metro Exit 1 (পূরবী সিনেমা হল)', 'Exit 2 (নান্নু মার্কেট)'], dists: ['২৪০ মিটার • ৩ মিনিট', '৩৯০ মিটার • ৪ মিনিট'] },
+      mirpur10: { name: 'Mirpur-10', bn: 'মিরপুর-১০', baseScans: 238, exits: ['Metro Exit 2 (গোলচত্বর)', 'Exit 4 (সেনপাড়া)'], dists: ['২৫০ মিটার • ৩ মিনিট', '৪০০ মিটার • ৪ মিনিট'] },
+      kazipara: { name: 'Kazipara', bn: 'কাজীপাড়া', baseScans: 122, exits: ['Metro Exit 1 (বেগম রোকেয়া সরণি)', 'Exit 2 (কাজীপাড়া বাসস্ট্যান্ড)'], dists: ['২১০ মিটার • ২ মিনিট', '৩৫০ মিটার • ৪ মিনিট'] },
+      shewrapara: { name: 'Shewrapara', bn: 'শেওড়াপাড়া', baseScans: 129, exits: ['Metro Exit 1 (আনন্দ বাজার)', 'Exit 2 (পীরেরবাগ রোড)'], dists: ['২৩০ মিটার • ৩ মিনিট', '৪১০ মিটার • ৫ মিনিট'] },
       agargaon: { name: 'Agargaon', bn: 'আগারগাঁও', baseScans: 214, exits: ['Metro Exit 1 (আইডিবি ভবন)', 'Exit 4 (তালতলা মোড়)'], dists: ['২৮০ মিটার • ৩ মিনিট', '৫০০ মিটার • ৬ মিনিট'] },
-      karwanbazar: { name: 'Karwan Bazar', bn: 'কারওয়ান বাজার', baseScans: 178, exits: ['Metro Exit 2 (সোনারগাঁও মোড়)', 'Exit 3 (বসুন্ধরা সিটি রোড)'], dists: ['২২০ মিটার • ২ মিনিট', '৪৮০ মিটার • ৫ মিনিট'] },
-      mirpur10: { name: 'Mirpur-10', bn: 'মিরপুর-১০', baseScans: 152, exits: ['Metro Exit 2 (গোলচত্বর)', 'Exit 4 (সেনপাড়া)'], dists: ['২৫০ মিটার • ৩ মিনিট', '৪০০ মিটার • ৪ মিনিট'] },
-      uttara: { name: 'Uttara North', bn: 'উত্তরা উত্তর', baseScans: 106, exits: ['Metro Exit 1 (দিয়াবাড়ি)', 'Exit 2 (খালপাড় রোড)'], dists: ['৩২০ মিটার • ৪ মিনিট', '৬০০ মিটার • ৭ মিনিট'] }
+      bijoysarani: { name: 'Bijoy Sarani', bn: 'বিজয় সরণি', baseScans: 162, exits: ['Metro Exit 1 (নভোথিয়েটার)', 'Exit 2 (তেজগাঁও লিংক রোড)'], dists: ['২৬০ মিটার • ৩ মিনিট', '৪৯০ মিটার • ৬ মিনিট'] },
+      farmgate: { name: 'Farmgate', bn: 'ফার্মগেট', baseScans: 312, exits: ['Metro Station Exit 2 এর কাছে', 'Exit 1 (খামারবাড়ি মোড়)'], dists: ['৩৫০ মিটার • ৩ মিনিট', '৪৫০ মিটার • ৫ মিনিট'] },
+      karwanbazar: { name: 'Karwan Bazar', bn: 'কারওয়ান বাজার', baseScans: 196, exits: ['Metro Exit 2 (সোনারগাঁও মোড়)', 'Exit 3 (বসুন্ধরা সিটি রোড)'], dists: ['২২০ মিটার • ২ মিনিট', '৪৮০ মিটার • ৫ মিনিট'] },
+      shahbagh: { name: 'Shahbagh', bn: 'শাহবাগ', baseScans: 184, exits: ['Metro Exit 1 (জাতীয় জাদুঘর)', 'Exit 2 (পিজি হাসপাতাল)'], dists: ['২০০ মিটার • ২ মিনিট', '৩৬০ মিটার • ৪ মিনিট'] },
+      dhakauniv: { name: 'Dhaka University', bn: 'ঢাকা বিশ্ববিদ্যালয়', baseScans: 174, exits: ['Metro Exit 1 (টিএসসি চত্বর)', 'Exit 2 (কলাভবন গেট)'], dists: ['১৫০ মিটার • ২ মিনিট', '৩১০ মিটার • ৪ মিনিট'] },
+      secretariat: { name: 'Secretariat', bn: 'বাংলাদেশ সচিবালয়', baseScans: 158, exits: ['Metro Exit 1 (তোপখানা রোড)', 'Exit 2 (প্রেস ক্লাব)'], dists: ['১৮০ মিটার • ২ মিনিট', '৩৩০ মিটার • ৪ মিনিট'] },
+      motijheel: { name: 'Motijheel', bn: 'মতিঝিল', baseScans: 286, exits: ['Metro Exit 3 (শাপলা চত্বর)', 'Exit 2 (দিলকুশা রোড)'], dists: ['৩০০ মিটার • ৩ মিনিট', '৪২০ মিটার • ৫ মিনিট'] }
     };
+
+    const STORAGE_KEY = 'metro_qr_v2_state';
 
     const APP = {
       lang: 'bn',        // 'bn' | 'en'
-      brand: 'gp',       // 'gp' | 'bkash' | 'auto' | 'retail'
+      brand: 'gp',       // 'gp' | 'bkash' | 'auto' | 'retail' | 'custom'
       mode: 'passenger', // 'passenger' | 'dashboard'
       view: 'hub',       // 'hub' | 'film' | 'selfie' | 'offer' | 'contest' | 'bike'
       station: 'farmgate',
@@ -1444,6 +1581,8 @@
       sessionTaps: 0,
       sessionClaims: 0,
       activityLog: [],
+      expCounts: { film: 98, selfie: 84, offer: 72, contest: 46, bike: 42 },
+      claimedOffers: {},
       qrTarget: 'hub',
       selfieStream: null,
       arStream: null,
@@ -1461,6 +1600,8 @@
     // 2. INITIALIZATION & SMART WEBVIEW DETECTION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      populateStationDropdown();
+      loadSessionState();
       setupOpenInChromeLink();
       detectInAppWebview();
 
@@ -1489,6 +1630,268 @@
       handleHashNavigation();
       window.addEventListener('hashchange', handleHashNavigation);
     });
+
+    function populateStationDropdown() {
+      const sel = document.getElementById('station-select');
+      if (!sel) return;
+      sel.innerHTML = Object.entries(STATIONS).map(([key, st]) =>
+        `<option value="${key}" class="text-slate-900">📍 ${st.name}</option>`
+      ).join('');
+    }
+
+    function saveSessionState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sessionTaps: APP.sessionTaps,
+          sessionClaims: APP.sessionClaims,
+          activityLog: APP.activityLog.slice(0, 30),
+          expCounts: APP.expCounts,
+          claimedOffers: APP.claimedOffers,
+          customBrand: BRANDS.custom || null
+        }));
+      } catch (e) {}
+    }
+
+    function loadSessionState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.sessionTaps === 'number') APP.sessionTaps = data.sessionTaps;
+        if (typeof data.sessionClaims === 'number') APP.sessionClaims = data.sessionClaims;
+        if (Array.isArray(data.activityLog)) APP.activityLog = data.activityLog;
+        if (data.expCounts) APP.expCounts = { ...APP.expCounts, ...data.expCounts };
+        if (data.claimedOffers) APP.claimedOffers = data.claimedOffers;
+        if (data.customBrand) {
+          BRANDS.custom = data.customBrand;
+          ensureCustomBrandOption(data.customBrand.name);
+        }
+      } catch (e) {}
+    }
+
+    function resetDemoSession() {
+      APP.sessionTaps = 0;
+      APP.sessionClaims = 0;
+      APP.activityLog = [];
+      APP.expCounts = { film: 98, selfie: 84, offer: 72, contest: 46, bike: 42 };
+      APP.claimedOffers = {};
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById('hub-taps-count').textContent = APP.baseTaps.toLocaleString('en-IN');
+      document.getElementById('hub-claims-count').textContent = APP.baseClaims.toLocaleString('en-IN');
+      document.getElementById('hub-session-taps').textContent = '0';
+      const feed = document.getElementById('dash-activity-feed');
+      if (feed) feed.innerHTML = '<div class="text-xs text-slate-400 italic py-4 text-center">Session reset — interact with any demo to log live events.</div>';
+      renderDashboard();
+      showSmsToast('Demo session telemetry reset cleanly.');
+    }
+
+    function exportDashboardCsv() {
+      const rows = [
+        ['Timestamp', 'Brand', 'Station', 'Event', 'IsLeadOrClaim'],
+        ...APP.activityLog.map(a => [a.time, BRANDS[APP.brand].name, a.station, `"${String(a.label).replace(/"/g, '""')}"`, a.isClaim ? 'YES' : 'NO'])
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `metro-qr-pitch-report-${APP.brand}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      logEvent('csv_export', 'Dashboard CSV Report Exported');
+    }
+
+    async function generateAiPitch() {
+      const btn = document.getElementById('btn-ai-pitch');
+      const status = document.getElementById('ai-pitch-status');
+      const brandName = (document.getElementById('pitch-brand-name').value || 'Walton').trim();
+      const industry = (document.getElementById('pitch-industry').value || 'Consumer Electronics').trim();
+
+      if (btn) { btn.disabled = true; btn.textContent = '✨ Generating...'; }
+      if (status) { status.classList.remove('hidden'); status.textContent = 'Gemini AI দিয়ে ক্যাম্পেইন তৈরি হচ্ছে...'; }
+
+      try {
+        const res = await fetch('/api/metro-qr/ai/pitch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brandName, industry })
+        });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          document.getElementById('pitch-color').value = json.data.accentColor;
+          document.getElementById('pitch-offer').value = json.data.offerHeadline;
+          document.getElementById('pitch-prod-name').value = json.data.productName;
+          document.getElementById('pitch-prod-price').value = json.data.productPrice;
+          if (status) status.textContent = `✓ Ready (${json.data.source}) — "Apply & Update QRs" এ ট্যাপ করুন!`;
+        }
+      } catch (e) {
+        if (status) status.textContent = '✓ Local preset ready — "Apply & Update QRs" এ ট্যাপ করুন!';
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI Auto-Fill Pitch'; }
+      }
+    }
+
+    async function askAiConcierge(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('ai-concierge-input');
+      const replyBox = document.getElementById('ai-concierge-reply');
+      const btn = document.getElementById('btn-ai-concierge');
+      const question = (input.value || '').trim();
+      if (!question) return;
+
+      btn.disabled = true;
+      btn.textContent = '...';
+      replyBox.classList.remove('hidden');
+      replyBox.textContent = 'AI উত্তর তৈরি করছে...';
+
+      const b = BRANDS[APP.brand];
+      const st = STATIONS[APP.station];
+      try {
+        const res = await fetch('/api/metro-qr/ai/concierge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            brand: b.name,
+            station: st.name,
+            lang: APP.lang,
+            offer: b.offer.headline,
+            product: `${b.ar.name} (${b.ar.price})`
+          })
+        });
+        const json = await res.json();
+        replyBox.textContent = json.reply || `${st.name} এক্সিটের পাশেই ${b.name} আউটলেট পাবেন।`;
+        logEvent('ai_concierge', `AI Concierge: ${b.name}`);
+      } catch (err) {
+        replyBox.textContent = `${st.name} মেট্রো এক্সিটের পাশেই ${b.name} আউটলেট ও ${b.offer.headline} পাওয়া যাবে।`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'জিজ্ঞাসা করুন';
+      }
+    }
+
+    async function generateAiInsights() {
+      const btn = document.getElementById('btn-ai-insights');
+      const box = document.getElementById('dash-ai-brief');
+      const b = BRANDS[APP.brand];
+      const st = STATIONS[APP.station];
+      const taps = APP.baseTaps + APP.sessionTaps;
+      const claims = APP.baseClaims + APP.sessionClaims;
+
+      btn.disabled = true;
+      btn.textContent = '✨ Analyzing...';
+      box.textContent = 'Gemini AI লাইভ সেশন ডেটা বিশ্লেষণ করছে...';
+
+      try {
+        const res = await fetch('/api/metro-qr/ai/insights', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ brand: b.name, station: st.name, taps, claims, lang: APP.lang })
+        });
+        const json = await res.json();
+        box.innerHTML = String(json.insights || '').replace(/\n/g, '<br>');
+        logEvent('ai_insights', `AI Campaign Brief (${b.name})`);
+      } catch (err) {
+        box.innerHTML = `• ${st.name} স্টেশনে ${b.name}-এর এনগেজমেন্ট সবচেয়ে বেশি।<br>• পিক আওয়ারে (সকাল ৮–১০ ও বিকাল ৫–৮) QR স্ক্যান সর্বাধিক।<br>• ইনস্ট্যান্ট পাস + 3D প্রিভিউ কনভার্সন বাড়ায়।`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Generate AI Pitch Brief';
+      }
+    }
+
+    function ensureCustomBrandOption(name) {
+      const sel = document.getElementById('brand-select');
+      if (!sel) return;
+      let opt = sel.querySelector('option[value="custom"]');
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = 'custom';
+        opt.className = 'text-slate-900';
+        sel.appendChild(opt);
+      }
+      opt.textContent = `⚡ ${name}`;
+    }
+
+    function openPitchModal() {
+      document.getElementById('pitch-modal').classList.remove('hidden');
+    }
+
+    function closePitchModal() {
+      document.getElementById('pitch-modal').classList.add('hidden');
+    }
+
+    function applyCustomPitch(e) {
+      if (e) e.preventDefault();
+      const name = (document.getElementById('pitch-brand-name').value || 'Walton').trim();
+      const industry = (document.getElementById('pitch-industry').value || 'Electronics').trim();
+      const accent = document.getElementById('pitch-color').value || '#006a4e';
+      const headline = (document.getElementById('pitch-offer').value || '৳৫০০ ইনস্ট্যান্ট ছাড়').trim();
+      const prodName = (document.getElementById('pitch-prod-name').value || `${name} Flagship`).trim();
+      const prodPrice = (document.getElementById('pitch-prod-price').value || '৳12,900').trim();
+      const short = name.slice(0, 2).toUpperCase();
+
+      BRANDS.custom = {
+        name,
+        short,
+        industry,
+        badge: `${name.toUpperCase()} × DHAKA METRO • CUSTOM PITCH`,
+        colors: { deep: '#0f172a', main: accent, accent },
+        smsSender: `${short}-METRO SMS`,
+        campaign: `${name} MRT Line-6 Interactive Pitch`,
+        film: {
+          desc: `${name} «মেট্রো স্পেশাল» — ভার্টিক্যাল ইন্টারঅ্যাক্টিভ প্রিভিউ ও সরাসরি ভিডিও অভিজ্ঞতা।`,
+          yt: `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' Bangladesh TVC')}`,
+          cta: `${headline} নিন`,
+          captions: [
+            `${name} × Dhaka Metro — প্রতিদিন লাখো যাত্রীর সাথে সরাসরি সংযোগ`,
+            `MRT Line-6 স্টেশনে স্ক্যান করলেই ${headline}`,
+            `সম্পূর্ণ ক্যাম্পেইন দেখতে নিচের প্লে বাটনে ট্যাপ করুন`
+          ]
+        },
+        stickers: [`🚇 ${name} Rider`, `✨ ${short} Offer`, '⭐ Line-6'],
+        scratchPrizes: [
+          { icon: '🎁', title: `${headline} (Demo)` },
+          { icon: '⭐', title: `${name} VIP Voucher` },
+          { icon: '🎟️', title: `Metro Commuter Bonus` }
+        ],
+        offer: {
+          eyebrow: `${name} • মেট্রো স্পেশাল`,
+          headline,
+          desc: `${name}-এর যেকোনো পণ্যে মেট্রো যাত্রীদের জন্য এক্সক্লুসিভ স্টেশন অফার`,
+          prefix: `${short}-MRT`,
+          outletPrefix: `${name} Experience Zone`
+        },
+        contest: {
+          eyebrow: `${name} Metro Mega Contest`,
+          idPrefix: `${short}-2026`
+        },
+        ar: {
+          icon: '✨',
+          hubTitle: `৫. AR প্রোডাক্ট প্লেসমেন্ট — ${prodName}`,
+          heading: `ক্যামেরায় ${prodName} দেখুন ✨`,
+          name: prodName,
+          price: prodPrice,
+          chips: [industry, 'MRT Line-6 Exclusive', 'Official Warranty (demo)', 'Instant Station Booking'],
+          formTitle: `${name} ডেমো বুক করুন (Demo):`,
+          submitBtn: `✨ ${prodName} বুক করুন (Demo)`,
+          successTitle: `${name} বুকিং সম্পন্ন! (Demo)`,
+          idPrefix: `${short}AR-2026`,
+          swatches: [
+            { key: 'brand', hex: accent, label: `${name} Signature` },
+            { key: 'slate', hex: '#1e293b', label: 'Obsidian Black' },
+            { key: 'pearl', hex: '#f8fafc', label: 'Pearl White' }
+          ],
+          svgType: 'router'
+        }
+      };
+
+      ensureCustomBrandOption(name);
+      document.getElementById('brand-select').value = 'custom';
+      handleBrandChange('custom', true);
+      saveSessionState();
+      closePitchModal();
+      showSmsToast(`⚡ Custom Pitch active: ${name} (${industry})`);
+    }
 
     function setupOpenInChromeLink() {
       const link = document.getElementById('open-chrome-link');
@@ -1744,6 +2147,12 @@
       APP.sessionTaps += 1;
       if (isClaim) APP.sessionClaims += 1;
 
+      if (type.includes('film')) APP.expCounts.film += 1;
+      else if (type.includes('selfie') || type.includes('scratch')) APP.expCounts.selfie += 1;
+      else if (type.includes('coupon') || type.includes('offer')) APP.expCounts.offer += 1;
+      else if (type.includes('contest')) APP.expCounts.contest += 1;
+      else if (type.includes('ar_') || type.includes('bike') || type.includes('test_ride')) APP.expCounts.bike += 1;
+
       const st = STATIONS[APP.station];
       const now = new Date();
       const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1754,6 +2163,8 @@
         label: label,
         isClaim: isClaim
       });
+
+      saveSessionState();
 
       // Update Hub counters
       document.getElementById('hub-taps-count').textContent = (APP.baseTaps + APP.sessionTaps).toLocaleString('en-IN');
@@ -1805,6 +2216,30 @@
           </div>
         `;
       }).join('');
+
+      // Experience Breakdown Bars
+      const expContainer = document.getElementById('dash-exp-bars');
+      if (expContainer) {
+        const expItems = [
+          { key: 'film', label: '▶ Brand Film', color: 'bg-red-500' },
+          { key: 'selfie', label: '📸 Selfie & Scratch', color: 'bg-gp' },
+          { key: 'offer', label: '🎟️ Station Offer', color: 'bg-metro' },
+          { key: 'contest', label: '🏆 15s Contest', color: 'bg-gold' },
+          { key: 'bike', label: '✨ 3D / AR Showroom', color: 'bg-emerald-500' }
+        ];
+        const maxExp = Math.max(100, ...Object.values(APP.expCounts));
+        expContainer.innerHTML = expItems.map(item => {
+          const val = APP.expCounts[item.key] || 0;
+          const pct = Math.min(100, Math.round((val / maxExp) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>${item.label}</span><span class="font-mono font-bold">${val}</span></div>
+              <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${item.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
 
       // Live Activity Feed
       const feed = document.getElementById('dash-activity-feed');
@@ -2565,9 +3000,140 @@
       if (svg) svg.style.transform = `scaleX(${APP.bike.flip})`;
     }
 
+    let ar3d = { renderer: null, scene: null, camera: null, group: null, paintMeshes: [], rafId: null, rotY: 0.45 };
+
+    function build3dModelGroup(type, colorHex) {
+      const g = new THREE.Group();
+      const paintMeshes = [];
+      const paintMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.35, roughness: 0.28 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.6 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x00a9e0, emissive: 0x003344, roughness: 0.3 });
+
+      if (type === 'router') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.0, 0.55), paintMat);
+        paintMeshes.push(body);
+        g.add(body);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 0.14, 24), darkMat);
+        base.position.y = -1.04;
+        g.add(base);
+        const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.58, 24), accentMat);
+        badge.rotation.x = Math.PI / 2;
+        badge.position.y = 0.2;
+        g.add(badge);
+      } else if (type === 'soundbox') {
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.82, 1.85, 4), paintMat);
+        body.rotation.y = Math.PI / 4;
+        paintMeshes.push(body);
+        g.add(body);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.78, 0.08), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
+        screen.position.set(0, 0.22, 0.54);
+        screen.rotation.x = -0.09;
+        g.add(screen);
+        const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), darkMat);
+        speaker.rotation.x = Math.PI / 2;
+        speaker.position.set(0, -0.45, 0.6);
+        g.add(speaker);
+      } else if (type === 'coffee') {
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 0.75), new THREE.MeshStandardMaterial({ color: 0xd6b48a, roughness: 0.8 }));
+        tray.position.y = -0.35;
+        g.add(tray);
+        [-0.55, 0, 0.55].forEach(x => {
+          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.35, 24), paintMat);
+          can.position.set(x, 0.35, 0);
+          paintMeshes.push(can);
+          g.add(can);
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 24), chromeMat);
+          lid.position.set(x, 1.05, 0);
+          g.add(lid);
+        });
+      } else {
+        // Stylized 3D Commuter Motorcycle
+        [-0.95, 0.95].forEach(x => {
+          const tire = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 14, 32), darkMat);
+          tire.position.set(x, -0.45, 0);
+          g.add(tire);
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 16), chromeMat);
+          rim.rotation.x = Math.PI / 2;
+          rim.position.set(x, -0.45, 0);
+          g.add(rim);
+        });
+        const engine = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.52, 0.42), chromeMat);
+        engine.position.set(0, -0.3, 0);
+        g.add(engine);
+        const tank = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.38, 0.48), paintMat);
+        tank.position.set(0.28, 0.25, 0);
+        tank.rotation.z = -0.18;
+        paintMeshes.push(tank);
+        g.add(tank);
+        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 0.38), paintMat);
+        cowl.position.set(-0.7, 0.15, 0);
+        cowl.rotation.z = 0.16;
+        paintMeshes.push(cowl);
+        g.add(cowl);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.36), darkMat);
+        seat.position.set(-0.42, 0.24, 0);
+        g.add(seat);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.15, 12), chromeMat);
+        fork.position.set(0.72, 0.08, 0);
+        fork.rotation.z = 0.42;
+        g.add(fork);
+        const headlight = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.5 }));
+        headlight.position.set(0.88, 0.35, 0);
+        g.add(headlight);
+      }
+
+      return { g, paintMeshes };
+    }
+
     function renderArProductSvg(type, colorHex) {
       const container = document.getElementById('ar-product-visual');
       if (!container) return;
+
+      if (typeof THREE !== 'undefined') {
+        try {
+          if (ar3d.rafId) cancelAnimationFrame(ar3d.rafId);
+          container.innerHTML = `<canvas id="ar-3d-canvas" class="w-full h-[220px] sm:h-[250px] block"></canvas>`;
+          const canvas = document.getElementById('ar-3d-canvas');
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(360, 250, false);
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(40, 360 / 250, 0.1, 100);
+          camera.position.set(0, 0.35, 4.1);
+
+          scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+          const key = new THREE.DirectionalLight(0xffffff, 1.15);
+          key.position.set(3, 5, 4);
+          scene.add(key);
+          const rim = new THREE.DirectionalLight(0x7ef0b2, 0.55);
+          rim.position.set(-4, 2, -3);
+          scene.add(rim);
+
+          const { g, paintMeshes } = build3dModelGroup(type, colorHex);
+          g.rotation.y = ar3d.rotY;
+          scene.add(g);
+
+          ar3d.renderer = renderer;
+          ar3d.scene = scene;
+          ar3d.camera = camera;
+          ar3d.group = g;
+          ar3d.paintMeshes = paintMeshes;
+
+          const animate = () => {
+            ar3d.rafId = requestAnimationFrame(animate);
+            if (ar3d.group) {
+              ar3d.group.rotation.y += 0.006;
+              ar3d.rotY = ar3d.group.rotation.y;
+            }
+            renderer.render(scene, camera);
+          };
+          animate();
+          applyBikeTransform();
+          return;
+        } catch (e) {}
+      }
 
       if (type === 'router') {
         container.innerHTML = `
@@ -2623,8 +3189,22 @@
       applyBikeTransform();
     }
 
+    function rotate3dProduct(delta) {
+      if (ar3d.group) {
+        ar3d.group.rotation.y += delta;
+        ar3d.rotY = ar3d.group.rotation.y;
+      } else {
+        flipBike();
+      }
+    }
+
     function setBikeColor(hex, label) {
       APP.bike.colorHex = hex;
+      if (ar3d.paintMeshes && ar3d.paintMeshes.length > 0) {
+        ar3d.paintMeshes.forEach(m => {
+          if (m.material && m.material.color) m.material.color.set(hex);
+        });
+      }
       document.querySelectorAll('#ar-bike-svg .bike-paint').forEach(el => {
         el.setAttribute('fill', hex);
       });
@@ -2728,14 +3308,46 @@
       c.width = W; c.height = H;
       const ctx = c.getContext('2d');
 
-      const drawBikeAndDownload = () => {
-        const svgEl = document.getElementById('ar-bike-svg');
-        const vb = svgEl && svgEl.viewBox && svgEl.viewBox.baseVal;
-        const aspect = (vb && vb.width > 0) ? (vb.height / vb.width) : (250 / 420);
-
+      const drawBikeAndDownload = async () => {
+        const threeCanvas = document.getElementById('ar-3d-canvas');
         const bx = (APP.bike.x / 100) * W;
         const by = (APP.bike.y / 100) * (H - 90);
         const bw = (APP.bike.w / 100) * W;
+
+        if (threeCanvas && ar3d.renderer) {
+          ar3d.renderer.render(ar3d.scene, ar3d.camera);
+          const bh = bw * (250 / 360);
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath();
+          ctx.ellipse(bx, by - 12, bw * 0.4, bh * 0.08, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(bx, by - bh / 2);
+          ctx.scale(APP.bike.flip, 1);
+          ctx.drawImage(threeCanvas, -bw / 2, -bh / 2, bw, bh);
+          ctx.restore();
+
+          ctx.fillStyle = BRANDS[APP.brand].colors.deep;
+          ctx.fillRect(0, H - 86, W, 86);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 28px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('3D AR Demo — Dhaka Metro QR Prototype', W / 2, H - 34);
+
+          await shareOrDownloadCanvas(
+            c,
+            `ar-3d-${APP.brand}-demo.jpg`,
+            `${BRANDS[APP.brand].ar.name} 3D AR Preview`,
+            `Placed ${BRANDS[APP.brand].ar.name} in Dhaka Metro 3D AR Showroom!`
+          );
+          logEvent('ar_snap', '3D AR প্রোডাক্ট স্ন্যাপ শেয়ার/ডাউনলোড');
+          return;
+        }
+
+        const svgEl = document.getElementById('ar-bike-svg');
+        const vb = svgEl && svgEl.viewBox && svgEl.viewBox.baseVal;
+        const aspect = (vb && vb.width > 0) ? (vb.height / vb.width) : (250 / 420);
         const bh = bw * aspect;
 
         ctx.fillStyle = 'rgba(0,0,0,0.35)';

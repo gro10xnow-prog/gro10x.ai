@@ -69,7 +69,8 @@ app.use((req, res, next) => {
     "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; " +
     "connect-src 'self' https: wss: ws:;"
   );
-  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=(), payment=(self)');
+  const camPolicy = req.path.startsWith('/metro-qr') ? 'camera=(self)' : 'camera=()';
+  res.setHeader('Permissions-Policy', `geolocation=(self), ${camPolicy}, microphone=(), payment=(self)`);
   next();
 });
 
@@ -630,7 +631,9 @@ app.get(['/superleague', '/superleague/', '/prototypes/superleague', '/prototype
 });
 app.use('/superleague', express.static(path.join(__dirname, 'public/superleague')));
 
-// Dhaka Metro Rail (MRT Line-6) — QR Interactive Prototype V2
+// Dhaka Metro Rail (MRT Line-6) — QR Interactive Prototype V2 + Stateless Gemini AI
+const metroQrAiRouter = require('./src/routes/metroQrAi');
+app.use('/api/metro-qr/ai', express.json({ limit: '1mb' }), metroQrAiRouter);
 app.get(['/metro-qr', '/metro-qr/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/metro-qr/index.html'));
 });
