@@ -637,6 +637,7 @@ app.use('/api/metro-qr/ai', express.json({ limit: '1mb' }), metroQrAiRouter);
 app.get(['/metro-qr', '/metro-qr/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/metro-qr/index.html'));
 });
+app.use('/metro-qr', express.static(path.join(__dirname, 'public/metro-qr')));
 
 // Shomvob Academy — Journey Experience Prototype v1 (Customer Service & Call Centre Job Ready)
 app.get(['/prototypes/shomvob-academy', '/prototypes/shomvob-academy/'], (req, res) => {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:,">
   <title>ঢাকা মেট্রো রেল • QR Interactive Prototype V2</title>
   <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +19,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <!-- Google <model-viewer> for native Android Scene Viewer & iOS Quick Look WebAR -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'media',
@@ -1064,12 +1067,15 @@
               <span>📷</span> <span>Camera</span>
             </button>
             <button onclick="startArVirtualRoom()" class="pressable bg-slate-900 dark:bg-emerald-900 text-white font-bold text-xs sm:text-sm py-3 px-2 rounded-xl min-h-[46px] flex items-center justify-center gap-1">
-              <span>🏢</span> <span>Virtual Room</span>
+              <span>🚇</span> <span>Metro Coach</span>
             </button>
             <button id="btn-ar-snap" onclick="snapArPhoto()" disabled class="pressable bg-gold disabled:opacity-40 text-slate-950 font-bold text-xs sm:text-sm py-3 px-2 rounded-xl min-h-[46px] flex items-center justify-center gap-1">
               <span>📸</span> <span>Snap</span>
             </button>
           </div>
+          <button type="button" onclick="openModelViewerAr()" class="pressable w-full bg-emerald-50 dark:bg-[#10211a] hover:bg-emerald-100 dark:hover:bg-[#152d23] border border-emerald-200 dark:border-emerald-800 text-metro-dark dark:text-metro-mint font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl min-h-[42px] flex items-center justify-center gap-2">
+            <span>📱</span> <span>View in Your Space (1:1 Native 3D / WebAR)</span>
+          </button>
 
           <!-- AR Camera Error Box -->
           <div id="ar-cam-error" class="hidden"></div>
@@ -1362,6 +1368,27 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- NATIVE <model-viewer> 1:1 3D / WebAR MODAL (#mv-ar-modal)             -->
+  <!-- ===================================================================== -->
+  <div id="mv-ar-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModelViewerAr()">
+    <div class="bg-white dark:bg-[#151e1b] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-3 shadow-2xl animate-pop-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-metro dark:text-metro-mint">1:1 Native 3D / WebAR</span>
+          <h3 id="mv-ar-title" class="text-base font-bold">Product 3D Inspector</h3>
+        </div>
+        <button onclick="closeModelViewerAr()" class="text-slate-400 hover:text-slate-600 text-xl leading-none p-1">×</button>
+      </div>
+      <div class="w-full h-[320px] rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
+        <model-viewer id="mv-ar-element" src="/metro-qr/models/router.glb" alt="3D Product Model" ar ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate shadow-intensity="1" style="width:100%; height:100%; background:#0f172a;"></model-viewer>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+        Android Chrome ও iOS Safari-তে নিচের AR আইকনে ট্যাপ করলে আপনার নিজের মেঝে বা ডেস্কে ১:১ স্কেলে দেখতে পাবেন।
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- CLEAN FOOTER                                                          -->
   <!-- ===================================================================== -->
   <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-[#101815] py-5 px-4 text-center">
@@ -1369,10 +1396,12 @@
       <p class="text-xs text-slate-600 dark:text-slate-400">
         Dhaka Metro • MRT Line-6 • QR Interactive Prototype V2 (Option B — Multi-Industry Media Kit) — ডিজাইন ও ইন্টারঅ্যাকশন প্রদর্শনের জন্য নির্মিত। সব অফার, কুপন, পুরস্কার ও ডেটা সিমুলেটেড।
       </p>
-      <div class="flex items-center justify-center gap-3 text-[11px] text-slate-400">
+      <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-400">
         <button onclick="document.getElementById('webview-banner').classList.remove('hidden')" class="hover:text-metro underline">Camera / Chrome Help</button>
         <span>•</span>
-        <span>Zero-Backend Static Prototype</span>
+        <span>Zero-Database Static Prototype</span>
+        <span>•</span>
+        <span>3D Soundbox adapted from <a href="https://polyfork.dev/asset/pos-terminal-f1273c" target="_blank" rel="noopener" class="underline hover:text-metro">POS Terminal by Polyfork</a> (CC BY 4.0)</span>
       </div>
     </div>
   </footer>
@@ -3055,11 +3084,26 @@
     }
 
     const GLB_MANIFEST = {
-      router: false,
-      soundbox: false,
-      bike: false,
-      coffee: false
+      router: true,
+      soundbox: true,
+      bike: true,
+      coffee: true
     };
+
+    function openModelViewerAr() {
+      const b = BRANDS[APP.brand];
+      const type = GLB_MANIFEST[b.ar.svgType] ? b.ar.svgType : 'router';
+      const mv = document.getElementById('mv-ar-element');
+      if (mv) mv.setAttribute('src', `/metro-qr/models/${type}.glb`);
+      const title = document.getElementById('mv-ar-title');
+      if (title) title.textContent = `${b.ar.name} — 1:1 3D / AR`;
+      document.getElementById('mv-ar-modal').classList.remove('hidden');
+      logEvent('ar_model_viewer', `Native WebAR Open: ${b.ar.name}`);
+    }
+
+    function closeModelViewerAr() {
+      document.getElementById('mv-ar-modal').classList.add('hidden');
+    }
 
     let ar3d = { renderer: null, scene: null, camera: null, group: null, paintMeshes: [], rafId: null, rotY: 0.45, envMap: null };
 
@@ -3269,11 +3313,15 @@
         const paintMeshes = [];
         model.traverse(node => {
           if (node.isMesh && node.material) {
-            if (envMap) node.material.envMap = envMap;
+            if (envMap) {
+              node.material.envMap = envMap;
+              node.material.envMapIntensity = 1.25;
+            }
             const matName = (node.material.name || '').toLowerCase();
             const meshName = (node.name || '').toLowerCase();
             if (matName.includes('bodypaint') || meshName.includes('bodypaint')) {
               node.material.color.set(colorHex);
+              node.material.needsUpdate = true;
               paintMeshes.push(node);
             }
           }
