@@ -14,8 +14,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lightweight QR Code Generator for real scannable deep-links -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Three.js for real-time 3D PBR Product Showroom in Demo 5 -->
+  <!-- Three.js + GLTFLoader + DRACOLoader for real-time 3D PBR Product Showroom in Demo 5 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'media',
@@ -938,35 +940,87 @@
             <!-- Live Rear Camera Video -->
             <video id="ar-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
 
-            <!-- Virtual Room Backdrop (Procedural Dhaka Metro Showroom SVG) -->
+            <!-- Virtual Room Backdrop (Inside Dhaka Metro MRT Line-6 Coach SVG) -->
             <div id="ar-virtual-room" class="hidden absolute inset-0 w-full h-full">
               <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
                 <defs>
-                  <linearGradient id="roomWall" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#e8f1ee"/>
-                    <stop offset="100%" stop-color="#cfe0da"/>
+                  <linearGradient id="metroCeiling" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#cbd5e1"/>
+                    <stop offset="100%" stop-color="#f1f5f9"/>
                   </linearGradient>
-                  <linearGradient id="roomFloor" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#9cb0a9"/>
-                    <stop offset="100%" stop-color="#60736d"/>
+                  <linearGradient id="metroWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#cbd5e1"/>
+                  </linearGradient>
+                  <linearGradient id="dhakaSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0ea5e9"/>
+                    <stop offset="100%" stop-color="#bae6fd"/>
+                  </linearGradient>
+                  <linearGradient id="metroFloor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="100%" stop-color="#334155"/>
                   </linearGradient>
                 </defs>
-                <!-- Wall -->
-                <rect x="0" y="0" width="800" height="370" fill="url(#roomWall)"/>
-                <!-- Metro Concourse Pillars & Branding -->
-                <rect x="70" y="40" width="60" height="330" fill="#d8e6e1"/>
-                <rect x="670" y="40" width="60" height="330" fill="#d8e6e1"/>
-                <rect x="230" y="65" width="340" height="120" rx="14" fill="#073f2e"/>
-                <text x="400" y="118" text-anchor="middle" fill="#7ef0b2" font-size="22" font-weight="700" font-family="sans-serif">DHAKA METRO • MRT LINE-6</text>
-                <text x="400" y="150" text-anchor="middle" fill="#ffffff" font-size="14" font-family="sans-serif" opacity="0.85">VIRTUAL SHOWROOM CONCOURSE</text>
-                <!-- Floor -->
-                <polygon points="0,370 800,370 800,600 0,600" fill="url(#roomFloor)"/>
-                <!-- Perspective Floor Grid -->
-                <line x1="0" y1="430" x2="800" y2="430" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
-                <line x1="0" y1="505" x2="800" y2="505" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
-                <line x1="400" y1="370" x2="400" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
-                <line x1="250" y1="370" x2="100" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
-                <line x1="550" y1="370" x2="700" y2="600" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+
+                <!-- Coach Ceiling & Side Panels -->
+                <rect x="0" y="0" width="800" height="410" fill="url(#metroWall)"/>
+                <polygon points="0,0 800,0 710,95 90,95" fill="url(#metroCeiling)"/>
+                <!-- Dual Recessed LED Ceiling Strips -->
+                <polygon points="150,0 185,0 215,95 190,95" fill="#ffffff" opacity="0.92"/>
+                <polygon points="650,0 615,0 585,95 610,95" fill="#ffffff" opacity="0.92"/>
+
+                <!-- Panoramic Metro Windows (Dhaka Skyline Outside) -->
+                <rect x="36" y="128" width="175" height="145" rx="14" fill="url(#dhakaSky)" stroke="#475569" stroke-width="5"/>
+                <rect x="589" y="128" width="175" height="145" rx="14" fill="url(#dhakaSky)" stroke="#475569" stroke-width="5"/>
+                <!-- Skyline silhouettes inside windows -->
+                <rect x="52" y="205" width="26" height="63" fill="#0f172a" opacity="0.32"/>
+                <rect x="86" y="185" width="32" height="83" fill="#0f172a" opacity="0.26"/>
+                <rect x="130" y="198" width="28" height="70" fill="#0f172a" opacity="0.35"/>
+                <rect x="610" y="195" width="30" height="73" fill="#0f172a" opacity="0.3"/>
+                <rect x="652" y="178" width="34" height="90" fill="#0f172a" opacity="0.25"/>
+                <rect x="700" y="206" width="26" height="62" fill="#0f172a" opacity="0.35"/>
+
+                <!-- Center Sliding Metro Doors & LCD Route Strip -->
+                <rect x="250" y="112" width="300" height="298" rx="8" fill="#cbd5e1" stroke="#64748b" stroke-width="4"/>
+                <line x1="400" y1="112" x2="400" y2="410" stroke="#475569" stroke-width="4"/>
+                <!-- Door Glass Windows -->
+                <rect x="275" y="142" width="102" height="132" rx="10" fill="url(#dhakaSky)" stroke="#475569" stroke-width="3"/>
+                <rect x="423" y="142" width="102" height="132" rx="10" fill="url(#dhakaSky)" stroke="#475569" stroke-width="3"/>
+
+                <!-- Overhead LCD Route Display -->
+                <rect x="260" y="54" width="280" height="36" rx="8" fill="#073f2e" stroke="#0f172a" stroke-width="2"/>
+                <text x="400" y="71" text-anchor="middle" fill="#7ef0b2" font-size="12" font-weight="700" font-family="sans-serif">DHAKA METRO • MRT LINE-6</text>
+                <text x="400" y="84" text-anchor="middle" fill="#ffffff" font-size="10" font-family="sans-serif" opacity="0.9">COACH INTERIOR • LIVE AR STAGE</text>
+
+                <!-- Overhead Handrail & Hanging Grab Straps -->
+                <line x1="70" y1="78" x2="230" y2="78" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                <line x1="570" y1="78" x2="730" y2="78" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                <g stroke="#334155" stroke-width="2.5" fill="none">
+                  <line x1="105" y1="78" x2="105" y2="106"/><circle cx="105" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                  <line x1="155" y1="78" x2="155" y2="106"/><circle cx="155" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                  <line x1="205" y1="78" x2="205" y2="106"/><circle cx="205" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                  <line x1="595" y1="78" x2="595" y2="106"/><circle cx="595" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                  <line x1="645" y1="78" x2="645" y2="106"/><circle cx="645" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                  <line x1="695" y1="78" x2="695" y2="106"/><circle cx="695" cy="116" r="10" stroke="#006a4e" stroke-width="4"/>
+                </g>
+
+                <!-- Iconic MRT Line-6 Emerald Bench Seats (Left & Right) -->
+                <polygon points="0,330 225,310 225,405 0,435" fill="#006a4e"/>
+                <polygon points="0,330 225,310 225,332 0,355" fill="#00a651"/>
+                <polygon points="800,330 575,310 575,405 800,435" fill="#006a4e"/>
+                <polygon points="800,330 575,310 575,332 800,355" fill="#00a651"/>
+
+                <!-- Vertical Stainless-Steel Stanchion Poles -->
+                <rect x="222" y="95" width="10" height="315" rx="4" fill="#94a3b8"/>
+                <rect x="568" y="95" width="10" height="315" rx="4" fill="#94a3b8"/>
+
+                <!-- Coach Center Aisle Floor + Yellow Door Safety Strip -->
+                <polygon points="0,410 800,410 800,600 0,600" fill="url(#metroFloor)"/>
+                <rect x="250" y="410" width="300" height="9" fill="#facc15" opacity="0.88"/>
+                <!-- Perspective Floor Lines -->
+                <line x1="230" y1="410" x2="100" y2="600" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+                <line x1="570" y1="410" x2="700" y2="600" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2"/>
+                <line x1="400" y1="410" x2="400" y2="600" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
               </svg>
             </div>
 
@@ -3000,90 +3054,233 @@
       if (svg) svg.style.transform = `scaleX(${APP.bike.flip})`;
     }
 
-    let ar3d = { renderer: null, scene: null, camera: null, group: null, paintMeshes: [], rafId: null, rotY: 0.45 };
+    const GLB_MANIFEST = {
+      router: false,
+      soundbox: false,
+      bike: false,
+      coffee: false
+    };
+
+    let ar3d = { renderer: null, scene: null, camera: null, group: null, paintMeshes: [], rafId: null, rotY: 0.45, envMap: null };
+
+    function createStudioEnvMap(renderer) {
+      if (ar3d.envMap) return ar3d.envMap;
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x1e293b);
+        const topPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        topPanel.position.set(0, 6, 0);
+        topPanel.rotation.x = Math.PI / 2;
+        envScene.add(topPanel);
+        const sidePanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(10, 6),
+          new THREE.MeshBasicMaterial({ color: 0x7ef0b2, side: THREE.DoubleSide })
+        );
+        sidePanel.position.set(6, 2, 2);
+        sidePanel.lookAt(0, 0, 0);
+        envScene.add(sidePanel);
+        const rimPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(10, 6),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        rimPanel.position.set(-6, 2, -2);
+        rimPanel.lookAt(0, 0, 0);
+        envScene.add(rimPanel);
+        ar3d.envMap = pmrem.fromScene(envScene, 0.04).texture;
+        pmrem.dispose();
+        return ar3d.envMap;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function makeDecalTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
 
     function build3dModelGroup(type, colorHex) {
       const g = new THREE.Group();
       const paintMeshes = [];
-      const paintMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.35, roughness: 0.28 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.6 });
-      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: 0x00a9e0, emissive: 0x003344, roughness: 0.3 });
+      const paintMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.42, roughness: 0.22 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.35, roughness: 0.55 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.16 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x00a9e0, emissive: 0x004466, roughness: 0.25 });
 
       if (type === 'router') {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.0, 0.55), paintMat);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 2.05, 32), paintMat);
         paintMeshes.push(body);
         g.add(body);
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 0.14, 24), darkMat);
-        base.position.y = -1.04;
+        const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.035, 12, 32), accentMat);
+        topRing.rotation.x = Math.PI / 2;
+        topRing.position.y = 1.03;
+        g.add(topRing);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.14, 32), darkMat);
+        base.position.y = -1.06;
         g.add(base);
-        const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.58, 24), accentMat);
-        badge.rotation.x = Math.PI / 2;
-        badge.position.y = 0.2;
+        const frontTex = makeDecalTexture(256, 384, (ctx, w, h) => {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#00a9e0'; ctx.beginPath(); ctx.arc(w / 2, 130, 52, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('5G', w / 2, 146);
+          ctx.fillStyle = '#10b981';
+          [92, 128, 164].forEach(x => { ctx.beginPath(); ctx.arc(x, 235, 8, 0, Math.PI * 2); ctx.fill(); });
+          ctx.fillStyle = '#475569';
+          for (let y = 275; y < 345; y += 14) ctx.fillRect(48, y, 160, 5);
+        });
+        const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.95), new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.25 }));
+        badge.position.set(0, 0.05, 0.63);
         g.add(badge);
       } else if (type === 'soundbox') {
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.82, 1.85, 4), paintMat);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.85, 1.88, 4), paintMat);
         body.rotation.y = Math.PI / 4;
         paintMeshes.push(body);
         g.add(body);
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.78, 0.08), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }));
+        const qrTex = makeDecalTexture(256, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#e2136e'; ctx.fillRect(0, 0, w, 46);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('bKash QR', w / 2, 31);
+          ctx.fillStyle = '#0f172a';
+          const cells = [[48,68],[168,68],[48,188],[108,108],[128,148],[88,148],[148,108],[108,168]];
+          cells.forEach(([x, y]) => ctx.fillRect(x, y, 36, 36));
+        });
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.8, 0.08), new THREE.MeshStandardMaterial({ map: qrTex, roughness: 0.2 }));
         screen.position.set(0, 0.22, 0.54);
-        screen.rotation.x = -0.09;
+        screen.rotation.x = -0.1;
         g.add(screen);
-        const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), darkMat);
+        const speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 28), darkMat);
         speaker.rotation.x = Math.PI / 2;
-        speaker.position.set(0, -0.45, 0.6);
+        speaker.position.set(0, -0.46, 0.61);
         g.add(speaker);
       } else if (type === 'coffee') {
-        const tray = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.9, 0.75), new THREE.MeshStandardMaterial({ color: 0xd6b48a, roughness: 0.8 }));
+        const tray = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.85, 0.78), new THREE.MeshStandardMaterial({ color: 0xc89f72, roughness: 0.78 }));
         tray.position.y = -0.35;
         g.add(tray);
-        [-0.55, 0, 0.55].forEach(x => {
-          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.35, 24), paintMat);
-          can.position.set(x, 0.35, 0);
+        const canTex = makeDecalTexture(512, 256, (ctx, w, h) => {
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#3b1d0a'; ctx.fillRect(0, 65, w, 125);
+          ctx.fillStyle = '#fde68a'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('METRO BREW', w / 2, 125);
+          ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif';
+          ctx.fillText('ICED LATTE', w / 2, 162);
+        });
+        const canBodyMat = new THREE.MeshStandardMaterial({ color: colorHex, map: canTex, metalness: 0.5, roughness: 0.25 });
+        [-0.58, 0, 0.58].forEach(x => {
+          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.38, 28), canBodyMat);
+          can.position.set(x, 0.36, 0);
           paintMeshes.push(can);
           g.add(can);
-          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 24), chromeMat);
-          lid.position.set(x, 1.05, 0);
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.06, 28), chromeMat);
+          lid.position.set(x, 1.07, 0);
           g.add(lid);
         });
       } else {
-        // Stylized 3D Commuter Motorcycle
-        [-0.95, 0.95].forEach(x => {
-          const tire = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 14, 32), darkMat);
-          tire.position.set(x, -0.45, 0);
+        // Sculpted 3D Commuter 150 Motorcycle
+        [-0.98, 0.98].forEach(x => {
+          const tire = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 16, 36), darkMat);
+          tire.position.set(x, -0.48, 0);
           g.add(tire);
-          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 16), chromeMat);
-          rim.rotation.x = Math.PI / 2;
-          rim.position.set(x, -0.45, 0);
-          g.add(rim);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 24), chromeMat);
+          disc.rotation.x = Math.PI / 2;
+          disc.position.set(x, -0.48, 0);
+          g.add(disc);
+          for (let s = 0; s < 5; s++) {
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.68, 0.06), chromeMat);
+            spoke.position.set(x, -0.48, 0);
+            spoke.rotation.z = (s * Math.PI) / 5;
+            g.add(spoke);
+          }
         });
-        const engine = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.52, 0.42), chromeMat);
-        engine.position.set(0, -0.3, 0);
+        const engine = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.54, 0.44), chromeMat);
+        engine.position.set(0, -0.32, 0);
         g.add(engine);
-        const tank = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.38, 0.48), paintMat);
-        tank.position.set(0.28, 0.25, 0);
-        tank.rotation.z = -0.18;
+        const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.25, 16), chromeMat);
+        exhaust.rotation.z = Math.PI / 2 + 0.08;
+        exhaust.position.set(-0.45, -0.48, 0.24);
+        g.add(exhaust);
+        // Sculpted Extruded Fuel Tank
+        const tankShape = new THREE.Shape();
+        tankShape.moveTo(-0.42, -0.14);
+        tankShape.quadraticCurveTo(-0.1, 0.26, 0.42, 0.14);
+        tankShape.lineTo(0.46, -0.12);
+        tankShape.closePath();
+        const tankGeo = new THREE.ExtrudeGeometry(tankShape, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 4 });
+        tankGeo.center();
+        const tank = new THREE.Mesh(tankGeo, paintMat);
+        tank.position.set(0.28, 0.26, 0);
         paintMeshes.push(tank);
         g.add(tank);
-        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 0.38), paintMat);
-        cowl.position.set(-0.7, 0.15, 0);
-        cowl.rotation.z = 0.16;
+
+        const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.22, 0.36), paintMat);
+        cowl.position.set(-0.72, 0.16, 0);
+        cowl.rotation.z = 0.18;
         paintMeshes.push(cowl);
         g.add(cowl);
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.36), darkMat);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.36), darkMat);
         seat.position.set(-0.42, 0.24, 0);
         g.add(seat);
-        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.15, 12), chromeMat);
-        fork.position.set(0.72, 0.08, 0);
+        const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.18, 14), chromeMat);
+        fork.position.set(0.72, 0.06, 0);
         fork.rotation.z = 0.42;
         g.add(fork);
-        const headlight = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.5 }));
-        headlight.position.set(0.88, 0.35, 0);
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.68, 12), darkMat);
+        bar.rotation.x = Math.PI / 2;
+        bar.position.set(0.48, 0.56, 0);
+        g.add(bar);
+        const headlight = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 20), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.65, roughness: 0.1 }));
+        headlight.position.set(0.9, 0.35, 0);
         g.add(headlight);
       }
 
       return { g, paintMeshes };
+    }
+
+    function loadGlbModel(type, colorHex, envMap, onLoaded) {
+      if (!GLB_MANIFEST[type] || typeof THREE.GLTFLoader === 'undefined') return false;
+      const loader = new THREE.GLTFLoader();
+      if (typeof THREE.DRACOLoader !== 'undefined') {
+        const draco = new THREE.DRACOLoader();
+        draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/');
+        loader.setDRACOLoader(draco);
+      }
+      loader.load(`/metro-qr/models/${type}.glb`, gltf => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scale = 2.1 / maxDim;
+        model.scale.setScalar(scale);
+        box.setFromObject(model);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        model.position.sub(center);
+
+        const paintMeshes = [];
+        model.traverse(node => {
+          if (node.isMesh && node.material) {
+            if (envMap) node.material.envMap = envMap;
+            const matName = (node.material.name || '').toLowerCase();
+            const meshName = (node.name || '').toLowerCase();
+            if (matName.includes('bodypaint') || meshName.includes('bodypaint')) {
+              node.material.color.set(colorHex);
+              paintMeshes.push(node);
+            }
+          }
+        });
+        onLoaded(model, paintMeshes);
+      });
+      return true;
     }
 
     function renderArProductSvg(type, colorHex) {
@@ -3098,16 +3295,23 @@
           const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
           renderer.setSize(360, 250, false);
+          if (THREE.ACESFilmicToneMapping) {
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+          }
 
           const scene = new THREE.Scene();
+          const envMap = createStudioEnvMap(renderer);
+          if (envMap) scene.environment = envMap;
+
           const camera = new THREE.PerspectiveCamera(40, 360 / 250, 0.1, 100);
           camera.position.set(0, 0.35, 4.1);
 
-          scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-          const key = new THREE.DirectionalLight(0xffffff, 1.15);
+          scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+          const key = new THREE.DirectionalLight(0xffffff, 1.25);
           key.position.set(3, 5, 4);
           scene.add(key);
-          const rim = new THREE.DirectionalLight(0x7ef0b2, 0.55);
+          const rim = new THREE.DirectionalLight(0x7ef0b2, 0.65);
           rim.position.set(-4, 2, -3);
           scene.add(rim);
 
@@ -3120,6 +3324,15 @@
           ar3d.camera = camera;
           ar3d.group = g;
           ar3d.paintMeshes = paintMeshes;
+
+          // Automatically swap in Zayan's .glb model when GLB_MANIFEST[type] is enabled
+          loadGlbModel(type, colorHex, envMap, (glbGroup, glbPaintMeshes) => {
+            if (ar3d.group) scene.remove(ar3d.group);
+            glbGroup.rotation.y = ar3d.rotY;
+            scene.add(glbGroup);
+            ar3d.group = glbGroup;
+            ar3d.paintMeshes = glbPaintMeshes;
+          });
 
           const animate = () => {
             ar3d.rafId = requestAnimationFrame(animate);
@@ -3395,17 +3608,28 @@
         }
         drawBikeAndDownload();
       } else {
-        const wall = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-        wall.addColorStop(0, '#e8f1ee'); wall.addColorStop(1, '#cfe0da');
-        ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H * 0.62);
-        const floor = ctx.createLinearGradient(0, H * 0.62, 0, H);
-        floor.addColorStop(0, '#9cb0a9'); floor.addColorStop(1, '#60736d');
-        ctx.fillStyle = floor; ctx.fillRect(0, H * 0.62, W, H * 0.38);
-        ctx.fillStyle = '#073f2e'; ctx.fillRect(240, 120, 520, 150);
-        ctx.fillStyle = '#7ef0b2'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('DHAKA METRO • MRT LINE-6', W / 2, 190);
-        ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif';
-        ctx.fillText('VIRTUAL SHOWROOM CONCOURSE', W / 2, 232);
+        // Draw Dhaka Metro Coach Interior onto Snap canvas
+        const wall = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+        wall.addColorStop(0, '#e2e8f0'); wall.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H * 0.65);
+        // Ceiling
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W * 0.88, 175); ctx.lineTo(W * 0.12, 175); ctx.closePath(); ctx.fill();
+        // Doors & Windows
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(310, 210, 380, 565);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(345, 260, 130, 220); ctx.fillRect(525, 260, 130, 220);
+        // LCD Route Banner
+        ctx.fillStyle = '#073f2e'; ctx.fillRect(310, 105, 380, 68);
+        ctx.fillStyle = '#7ef0b2'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('DHAKA METRO • MRT LINE-6', W / 2, 148);
+        // Emerald Bench Seats
+        ctx.fillStyle = '#006a4e'; ctx.fillRect(0, 560, 285, 215); ctx.fillRect(715, 560, 285, 215);
+        ctx.fillStyle = '#00a651'; ctx.fillRect(0, 560, 285, 36); ctx.fillRect(715, 560, 285, 36);
+        // Floor + Yellow Safety Strip
+        const floor = ctx.createLinearGradient(0, 775, 0, H);
+        floor.addColorStop(0, '#64748b'); floor.addColorStop(1, '#334155');
+        ctx.fillStyle = floor; ctx.fillRect(0, 775, W, H - 775);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(310, 775, 380, 14);
         drawBikeAndDownload();
       }
     }
