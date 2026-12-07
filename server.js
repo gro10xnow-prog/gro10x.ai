@@ -612,8 +612,8 @@ app.get(['/pitch/nhf/copilot', '/pitch/nhf/copilot.html'], (req, res) => {
 });
 app.use('/pitch', express.static(path.join(__dirname, 'public/pitch')));
 
-// Central Prototype Showroom & Staged Client Prototypes
-app.get(['/prototypes', '/prototypes/'], (req, res) => {
+// Interactive Showroom & Staged Client Systems
+app.get(['/prototypes', '/prototypes/', '/showroom', '/showroom/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/prototypes/index.html'));
 });
 
