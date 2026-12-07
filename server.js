@@ -621,6 +621,7 @@ app.get(['/prototypes', '/prototypes/', '/showroom', '/showroom/'], (req, res) =
 app.get(['/neoncore', '/neoncore/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/neoncore/index.html'));
 });
+app.use('/neoncore', express.static(path.join(__dirname, 'public/neoncore')));
 
 // Sahanabag City Township OS Prototype
 app.get(['/prototypes/sahanabag-city', '/prototypes/sahanabag-city/'], (req, res) => {

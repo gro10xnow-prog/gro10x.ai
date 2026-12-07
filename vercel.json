@@ -449,8 +449,12 @@
       "dest": "/public/prototypes/index.html"
     },
     {
-      "src": "/neoncore/?",
+      "src": "/neoncore/?$",
       "dest": "/public/neoncore/index.html"
+    },
+    {
+      "src": "/neoncore/(.*)",
+      "dest": "/public/neoncore/$1"
     },
     {
       "src": "/prototypes/sahanabag-city",
