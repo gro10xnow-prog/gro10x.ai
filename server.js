@@ -617,6 +617,11 @@ app.get(['/prototypes', '/prototypes/', '/showroom', '/showroom/'], (req, res) =
   res.sendFile(path.join(__dirname, 'public/prototypes/index.html'));
 });
 
+// Neoncore Tech Solutions (Parent Entity)
+app.get(['/neoncore', '/neoncore/'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public/neoncore/index.html'));
+});
+
 // Sahanabag City Township OS Prototype
 app.get(['/prototypes/sahanabag-city', '/prototypes/sahanabag-city/'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public/prototypes/sahanabag-city/index.html'));

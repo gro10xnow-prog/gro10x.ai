@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Neoncore Tech Solutions — an IT company based in Dhaka, Bangladesh. Software & IT solutions, platforms & dashboards, and the GRO10X AI workforce division." />
+<link rel="icon" type="image/svg+xml" href="/neoncore/favicon.svg" />
+<link rel="canonical" href="https://gro10x-ai.vercel.app/neoncore/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Neoncore Tech Solutions" />
+<meta property="og:title" content="Neoncore Tech Solutions" />
+<meta property="og:description" content="Neoncore Tech Solutions — an IT company based in Dhaka, Bangladesh. Software &amp; IT solutions, platforms &amp; dashboards, and the GRO10X AI workforce division." />
+<meta property="og:url" content="https://gro10x-ai.vercel.app/neoncore/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Neoncore Tech Solutions" />
+<meta name="twitter:description" content="Neoncore Tech Solutions — an IT company based in Dhaka, Bangladesh. Software &amp; IT solutions, platforms &amp; dashboards, and the GRO10X AI workforce division." />
+<title>Neoncore Tech Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#ffffff;
+    --bg-soft:#f4f6f8;
+    --ink:#0d1b2e;
+    --ink-2:#3d4f66;
+    --ink-3:#6b7d92;
+    --line:#dde3ea;
+    --navy:#0a1628;
+    --navy-2:#0f2138;
+    --emerald:#00a86b;
+    --emerald-bright:#00df89;
+    --on-navy:#eef3f8;
+    --on-navy-2:#a9bccf;
+    --card:#ffffff;
+    --focus:#0077cc;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a111c;
+      --bg-soft:#0e1826;
+      --ink:#eef3f8;
+      --ink-2:#b9c8d8;
+      --ink-3:#8498ad;
+      --line:#223349;
+      --navy:#060d18;
+      --navy-2:#0a1628;
+      --card:#0e1826;
+      --focus:#4db2ff;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:16.5px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .site-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+  .wordmark{display:flex;align-items:center;gap:11px;text-decoration:none;min-height:44px}
+  .mark{
+    width:34px;height:34px;flex:none;border-radius:7px;
+    background:var(--navy);
+    display:grid;place-items:center;
+    font-weight:700;font-size:19px;color:#fff;letter-spacing:-.02em;
+  }
+  .mark span{color:var(--emerald-bright)}
+  @media (prefers-color-scheme: dark){ .mark{background:#132a47} }
+  .wordmark-text{line-height:1.15}
+  .wordmark-text strong{display:block;font-size:16.5px;font-weight:700;letter-spacing:.01em}
+  .wordmark-text small{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase}
+  nav.main{display:flex;gap:4px}
+  nav.main a{
+    text-decoration:none;font-size:15px;font-weight:500;color:var(--ink-2);
+    padding:10px 13px;min-height:44px;display:inline-flex;align-items:center;border-radius:6px;
+  }
+  nav.main a:hover{color:var(--ink);background:var(--bg-soft)}
+  .menu-btn{
+    display:none;background:none;border:1px solid var(--line);border-radius:7px;
+    min-width:44px;min-height:44px;cursor:pointer;color:var(--ink);font-size:19px;line-height:1;
+  }
+  @media (max-width:760px){
+    nav.main{
+      display:none;position:absolute;left:0;right:0;top:100%;
+      flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);
+      padding:8px 16px 14px;gap:2px;
+    }
+    nav.main.open{display:flex}
+    nav.main a{width:100%}
+    .menu-btn{display:grid;place-items:center}
+    header.site{position:relative}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:var(--navy);color:var(--on-navy);
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:56px 56px;
+  }
+  .hero-inner{padding:84px 24px 76px;max-width:868px}
+  .hero .loc{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.06em;
+    color:var(--on-navy-2);border:1px solid rgba(255,255,255,.22);
+    padding:7px 13px;border-radius:999px;margin-bottom:30px;
+  }
+  .hero .loc::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--emerald-bright)}
+  .hero h1{
+    margin:0 0 22px;font-size:clamp(38px,6vw,58px);line-height:1.08;
+    font-weight:700;letter-spacing:-.015em;
+  }
+  .hero h1 em{font-style:normal;color:var(--emerald-bright)}
+  .hero p.lede{margin:0 0 36px;font-size:19px;line-height:1.65;color:var(--on-navy-2);max-width:640px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    font-weight:600;font-size:15.5px;padding:13px 22px;min-height:48px;border-radius:7px;
+  }
+  .btn-primary{background:var(--emerald);color:#fff}
+  .btn-primary:hover{background:#00915d}
+  .btn-ghost{border:1px solid rgba(255,255,255,.35);color:var(--on-navy)}
+  .btn-ghost:hover{border-color:rgba(255,255,255,.7)}
+  .hero-meta{
+    display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:56px;padding-top:28px;
+    border-top:1px solid rgba(255,255,255,.16);
+  }
+  .hero-meta div dt{
+    font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--on-navy-2);margin-bottom:4px;
+  }
+  .hero-meta div dd{margin:0;font-size:15.5px;font-weight:600}
+  .hero-meta div dd.mono{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:14.5px}
+
+  /* ---------- Sections ---------- */
+  section.block{padding:84px 0}
+  section.block.soft{background:var(--bg-soft)}
+  .sec-head{max-width:680px;margin-bottom:44px}
+  .sec-head h2{margin:0 0 12px;font-size:clamp(27px,3.6vw,36px);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{margin:0;color:var(--ink-2);font-size:17px}
+  .rule{width:44px;height:3px;background:var(--emerald);border-radius:2px;margin-bottom:22px}
+
+  .about-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start}
+  @media (max-width:820px){.about-grid{grid-template-columns:1fr;gap:36px}}
+  .about-grid p{margin:0 0 18px;color:var(--ink-2)}
+  .about-grid p strong{color:var(--ink)}
+  .bn-name{font-size:17px}
+
+  dl.facts{
+    margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;
+  }
+  dl.facts .row{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:15px 20px}
+  dl.facts .row + .row{border-top:1px solid var(--line)}
+  dl.facts dt{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding-top:3px}
+  dl.facts dd{margin:0;font-size:15.5px;font-weight:500}
+  dl.facts dd.mono{font-family:"IBM Plex Mono",monospace;font-size:14.5px;font-weight:500}
+  @media (max-width:480px){ dl.facts .row{grid-template-columns:1fr;gap:2px} }
+
+  /* What we do — editorial rows, not cards */
+  .services{border-top:1px solid var(--line)}
+  .service{
+    display:grid;grid-template-columns:64px 1fr;gap:8px 20px;
+    padding:30px 4px;border-bottom:1px solid var(--line);
+  }
+  .service .num{
+    font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--emerald);
+    font-weight:500;padding-top:5px;
+  }
+  .service h3{margin:0 0 8px;font-size:21px;font-weight:600;letter-spacing:-.005em}
+  .service p{margin:0;color:var(--ink-2);max-width:640px}
+  .service .tag{
+    display:inline-block;margin-top:12px;font-size:13px;font-weight:600;color:var(--emerald);
+    text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;min-height:32px;
+  }
+  @media (max-width:560px){.service{grid-template-columns:40px 1fr}}
+
+  /* GRO10X division */
+  .division{
+    background:var(--navy);color:var(--on-navy);border-radius:14px;
+    padding:52px 48px;
+  }
+  @media (max-width:640px){.division{padding:36px 26px}}
+  .division .kicker{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.1em;
+    color:var(--emerald-bright);text-transform:uppercase;margin:0 0 14px;
+  }
+  .division h2{margin:0 0 14px;font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.01em}
+  .division h2 .x{color:var(--emerald-bright)}
+  .division > p{margin:0 0 36px;color:var(--on-navy-2);max-width:620px;font-size:17px}
+  .functions{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid rgba(255,255,255,.15)}
+  @media (max-width:640px){.functions{grid-template-columns:1fr}}
+  .fn{padding:22px 22px 22px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+  .fn h3{margin:0 0 4px;font-size:17px;font-weight:700;letter-spacing:.02em}
+  .fn h3 span{color:var(--emerald-bright)}
+  .fn p{margin:0;font-size:15px;color:var(--on-navy-2)}
+  .division .btn{margin-top:36px;background:#fff;color:var(--navy)}
+  .division .btn:hover{background:var(--bg-soft)}
+
+  /* Contact */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  @media (max-width:820px){.contact-grid{grid-template-columns:1fr;gap:36px}}
+  .contact-item{margin-bottom:30px}
+  .contact-item h3{
+    margin:0 0 6px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600;
+  }
+  .contact-item p{margin:0;font-size:17.5px;font-weight:500}
+  .contact-item a{
+    font-size:19px;font-weight:600;color:var(--emerald);text-decoration:none;
+    display:inline-flex;align-items:center;min-height:40px;border-bottom:1px solid transparent;
+  }
+  .contact-item a:hover{border-bottom-color:currentColor}
+  .contact-note{color:var(--ink-2);max-width:520px;margin:0}
+
+  /* Footer */
+  footer.site{
+    border-top:1px solid var(--line);background:var(--bg-soft);
+    padding:44px 0 52px;font-size:14.5px;color:var(--ink-2);
+  }
+  .foot-grid{display:flex;flex-wrap:wrap;gap:28px 64px;justify-content:space-between}
+  footer.site strong{color:var(--ink)}
+  footer.site p{margin:4px 0}
+  footer.site .mono{font-family:"IBM Plex Mono",monospace;font-size:13.5px}
+  .foot-bottom{
+    margin-top:32px;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--ink-3);font-size:13.5px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="wordmark" href="#top" aria-label="Neoncore Tech Solutions — home">
+      <span class="mark" aria-hidden="true">N</span>
+      <span class="wordmark-text">
+        <strong>Neoncore Tech Solutions</strong>
+        <small>Dhaka · Bangladesh</small>
+      </span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+    <nav class="main" id="mainNav" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#services">What We Do</a>
+      <a href="#gro10x">GRO10X</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-inner">
+      <span class="loc">Information Technology · Dhaka, Bangladesh</span>
+      <h1>Technology, built<br />with a <em>core</em> of craft.</h1>
+      <p class="lede">Neoncore Tech Solutions is a Dhaka-based IT company delivering software and IT solutions, platforms and dashboards — and, through our GRO10X division, AI workforce systems for modern organisations.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contact">Contact the company</a>
+        <a class="btn btn-ghost" href="#gro10x">Explore GRO10X →</a>
+      </div>
+      <dl class="hero-meta">
+        <div>
+          <dt>Proprietor</dt>
+          <dd>Ahmed Faiz</dd>
+        </div>
+        <div>
+          <dt>Business commenced</dt>
+          <dd>26 January 2025</dd>
+        </div>
+        <div>
+          <dt>Trade licence</dt>
+          <dd class="mono">TRAD/DNCC/033365/2024</dd>
+        </div>
+        <div>
+          <dt>Licensing authority</dt>
+          <dd>Dhaka North City Corporation</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <!-- About -->
+  <section class="block" id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="rule" aria-hidden="true"></div>
+        <h2>About the company</h2>
+      </div>
+      <div class="about-grid">
+        <div>
+          <p><strong>Neoncore Tech Solutions</strong> <span class="bn-name">(নিয়নকোর টেক সলিউশনস)</span> is an information technology company based in Dhaka, Bangladesh, proprietored by <strong>Ahmed Faiz</strong>. The business commenced on <strong>26 January 2025</strong> and operates under a trade licence issued by Dhaka North City Corporation, renewed for the 2026–2027 period.</p>
+          <p>We build and deliver software, digital platforms and dashboards, and AI-driven workforce systems. Our AI workforce division, <strong>GRO10X</strong>, develops digital teammates, AI systems and content for the organisations we work with.</p>
+          <p>Our registered office is at Probal Tower, Ring Road, Adabor, Dhaka — where our team works across engineering, media, design, and business &amp; analytics.</p>
+        </div>
+        <dl class="facts" aria-label="Company registration details">
+          <div class="row">
+            <dt>Legal name</dt>
+            <dd>Neoncore Tech Solutions</dd>
+          </div>
+          <div class="row">
+            <dt>Proprietor</dt>
+            <dd>Ahmed Faiz</dd>
+          </div>
+          <div class="row">
+            <dt>Trade licence no.</dt>
+            <dd class="mono">TRAD/DNCC/033365/2024</dd>
+          </div>
+          <div class="row">
+            <dt>Issued by</dt>
+            <dd>Dhaka North City Corporation (DNCC)</dd>
+          </div>
+          <div class="row">
+            <dt>Renewed for</dt>
+            <dd>2026–2027</dd>
+          </div>
+          <div class="row">
+            <dt>Commenced</dt>
+            <dd>26 January 2025</dd>
+          </div>
+          <div class="row">
+            <dt>Office</dt>
+            <dd>45, Probal Housing, Probal Tower, Level-5, Ring Road, Adabor, Dhaka-1207</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- What we do -->
+  <section class="block soft" id="services" style="padding-top:72px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="rule" aria-hidden="true"></div>
+        <h2>What we do</h2>
+        <p>Three areas of work, delivered by one integrated team in Dhaka.</p>
+      </div>
+      <div class="services">
+        <article class="service">
+          <span class="num" aria-hidden="true">01</span>
+          <div>
+            <h3>Software &amp; IT Solutions</h3>
+            <p>Design, development and support of software and information technology solutions — built to the requirements of the organisations we serve.</p>
+          </div>
+        </article>
+        <article class="service">
+          <span class="num" aria-hidden="true">02</span>
+          <div>
+            <h3>Platforms &amp; Dashboards</h3>
+            <p>Digital platforms and operational dashboards that bring an organisation's work, data and reporting together in one place.</p>
+          </div>
+        </article>
+        <article class="service">
+          <span class="num" aria-hidden="true">03</span>
+          <div>
+            <h3>AI Workforce — via GRO10X</h3>
+            <p>Digital teammates, AI systems and content, delivered through GRO10X, the AI workforce division of Neoncore Tech Solutions.</p>
+            <a class="tag" href="#gro10x">More about GRO10X ↓</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRO10X division -->
+  <section class="block" id="gro10x">
+    <div class="wrap">
+      <div class="division">
+        <p class="kicker">A division of Neoncore Tech Solutions</p>
+        <h2>GRO<span class="x">10X</span> — the AI workforce division</h2>
+        <p>GRO10X builds digital teammates, AI systems and content across four functions, so organisations can extend their teams with AI that does real work.</p>
+        <div class="functions">
+          <div class="fn">
+            <h3>10X <span>DEV</span></h3>
+            <p>Engineering — software, websites, integrations and APIs.</p>
+          </div>
+          <div class="fn">
+            <h3>10X<span>M</span></h3>
+            <p>Media — video-led content and media production.</p>
+          </div>
+          <div class="fn">
+            <h3>10X<span>D</span></h3>
+            <p>Design — brand, product and visual design.</p>
+          </div>
+          <div class="fn">
+            <h3>10X<span>BIZ</span></h3>
+            <p>Business &amp; analytics — research, data and business intelligence.</p>
+          </div>
+        </div>
+        <a class="btn" href="https://gro10x-ai.vercel.app/" target="_blank" rel="noopener">Visit the GRO10X website →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="block soft" id="contact" style="padding-top:72px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="rule" aria-hidden="true"></div>
+        <h2>Contact</h2>
+        <p>For enquiries about the company, our services, or verification of our registration, please get in touch.</p>
+      </div>
+      <div class="contact-grid">
+        <div>
+          <div class="contact-item">
+            <h3>Proprietor</h3>
+            <p>Ahmed Faiz</p>
+          </div>
+          <div class="contact-item">
+            <h3>Email</h3>
+            <a href="mailto:faiz.93@hotmail.com">faiz.93@hotmail.com</a>
+          </div>
+          <div class="contact-item">
+            <h3>Phone</h3>
+            <a href="tel:+8801784397960">+880 1784-397960</a>
+          </div>
+        </div>
+        <div>
+          <div class="contact-item">
+            <h3>Registered office</h3>
+            <p>Neoncore Tech Solutions<br />
+            45, Probal Housing, Probal Tower, Level-5<br />
+            Ring Road, Adabor, Dhaka-1207, Bangladesh</p>
+          </div>
+          <p class="contact-note">Trade Licence No. <span style="font-family:'IBM Plex Mono',monospace">TRAD/DNCC/033365/2024</span>, issued by Dhaka North City Corporation and renewed for 2026–2027.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p><strong>Neoncore Tech Solutions</strong> · নিয়নকোর টেক সলিউশনস</p>
+        <p>Information Technology · Dhaka, Bangladesh</p>
+      </div>
+      <div>
+        <p>Trade Licence: <span class="mono">TRAD/DNCC/033365/2024</span> (DNCC)</p>
+        <p>45, Probal Housing, Probal Tower, Level-5, Ring Road, Adabor, Dhaka-1207</p>
+      </div>
+      <div>
+        <p><a href="mailto:faiz.93@hotmail.com" style="display:inline-flex;align-items:center;min-height:36px">faiz.93@hotmail.com</a></p>
+        <p><a href="tel:+8801784397960" style="display:inline-flex;align-items:center;min-height:36px">+880 1784-397960</a></p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Neoncore Tech Solutions. All rights reserved.</span>
+      <span>GRO10X is a division of Neoncore Tech Solutions.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('menuBtn');
+    var nav = document.getElementById('mainNav');
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      btn.textContent = open ? '✕' : '☰';
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        nav.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '☰';
+      }
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>
