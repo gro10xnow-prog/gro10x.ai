@@ -211,6 +211,29 @@
   .division .btn{margin-top:36px;background:#fff;color:var(--navy)}
   .division .btn:hover{background:var(--bg-soft)}
 
+  /* Other Platforms */
+  .platforms{margin-top:48px}
+  .platforms-head{margin-bottom:24px}
+  .platforms-head .kicker{
+    margin:0 0 6px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--emerald);font-weight:600;
+  }
+  .platforms-head h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .platform-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;
+  }
+  .platform-card{
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:22px 24px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  }
+  .platform-card h4{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--ink)}
+  .platform-card p{margin:0 0 16px;font-size:15px;line-height:1.55;color:var(--ink-2)}
+  .platform-card a{
+    font-size:14.5px;font-weight:600;color:var(--emerald);text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;
+    border-bottom:1px solid transparent;
+  }
+  .platform-card a:hover{border-bottom-color:currentColor}
+
   /* Contact */
   .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
   @media (max-width:820px){.contact-grid{grid-template-columns:1fr;gap:36px}}
@@ -406,6 +429,36 @@
           </div>
         </div>
         <a class="btn" href="https://gro10x-ai.vercel.app/" target="_blank" rel="noopener">Visit the GRO10X website →</a>
+      </div>
+
+      <div class="platforms" id="platforms">
+        <div class="platforms-head">
+          <p class="kicker">Ventures &amp; Ecosystem</p>
+          <h3>Other Platforms</h3>
+        </div>
+        <div class="platform-grid">
+          <article class="platform-card">
+            <div>
+              <h4>Rishka</h4>
+              <p>Youth-driven cultural platform celebrating the heritage of Bangladesh through festivals, concerts, and cultural initiatives.</p>
+            </div>
+            <a href="https://rishkaconnects.com/" target="_blank" rel="noopener">rishkaconnects.com →</a>
+          </article>
+          <article class="platform-card">
+            <div>
+              <h4>Nostalogic Games</h4>
+              <p>Nostalgic browser games and interactive sports leagues — &ldquo;the games you grew up playing.&rdquo;</p>
+            </div>
+            <a href="https://nostalogic-games.vercel.app/" target="_blank" rel="noopener">nostalogic-games.vercel.app →</a>
+          </article>
+          <article class="platform-card">
+            <div>
+              <h4>GroUp Academy</h4>
+              <p>AI career platform offering a readiness scorecard, mock interviews, salary analysis, and digital portfolio in one workspace.</p>
+            </div>
+            <a href="https://groupacademy.online/" target="_blank" rel="noopener">groupacademy.online →</a>
+          </article>
+        </div>
       </div>
     </div>
   </section>
