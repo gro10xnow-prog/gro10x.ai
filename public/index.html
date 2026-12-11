@@ -101,7 +101,7 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
 .divider-marquee{border-bottom:1px solid rgba(255,255,255,.12);background:rgba(12,20,32,.55)}
 @keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-#manifesto,#channels,#core-products,#workforce,#personal-agents,#showroom,#capabilities,#roadmap,#pricing,#contact{scroll-margin-top:68px}
+#manifesto,#channels,#core-products,#workforce,#personal-agents,#agent10x,#showroom,#capabilities,#roadmap,#pricing,#contact{scroll-margin-top:68px}
 
 /* ============ VISION & ASSET MANIFESTO ============ */
 .manifesto{position:relative;overflow:hidden;background:#070B12;padding:56px 0 32px;border-top:1px solid rgba(255,255,255,.08)}
@@ -362,6 +362,72 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
 .pa-phone-overlay h3{margin:0;font-family:"Space Grotesk",sans-serif;font-size:23px;line-height:1.1;color:#fff}
 .pa-phone-overlay p{margin:0;font-size:12.5px;font-weight:500;color:#CBD5E1}
 @media(prefers-reduced-motion:reduce){.pa-screen img,.pa-tab{transition:none}}
+
+/* ============ AGENT10X — STANDALONE PLATFORM SHOWCASE ============ */
+.a10x-sec{position:relative;overflow:hidden;background:#070B12;padding:80px 0}
+.a10x-sec::before{content:"";position:absolute;width:620px;height:620px;left:50%;top:42%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,223,137,.05) 0%,transparent 70%);pointer-events:none}
+.a10x-sec .wrap{position:relative;z-index:1}
+@media(min-width:768px){.a10x-sec{padding:112px 0}}
+.a10x-head{text-align:center;max-width:760px;margin:0 auto 40px}
+.a10x-eyebrow{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#00DF89}
+.a10x-title{margin:0;font-family:"Space Grotesk",sans-serif;font-size:clamp(42px,6vw,72px);line-height:.98;font-weight:700;color:#fff}
+.a10x-em{color:#00DF89}
+.a10x-sub{margin:18px auto 0;max-width:640px;font-size:clamp(16px,1.4vw,18px);line-height:1.65;color:#CBD5E1}
+.a10x-ed-tabs{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}
+.a10x-ed-btn{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,20,32,.75);color:#CBD5E1;font-size:13px;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.a10x-ed-btn:hover{border-color:rgba(0,223,137,.55);color:#fff}
+.a10x-ed-btn.is-active{background:#00DF89;border-color:#00DF89;color:#070B12}
+.a10x-stage{position:relative;max-width:960px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:28px;padding-bottom:20px}
+.a10x-stage::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:82%;height:26px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,223,137,.14) 0%,rgba(0,0,0,.45) 55%,transparent 75%);pointer-events:none}
+@media(min-width:820px){.a10x-stage{flex-direction:row;align-items:stretch;justify-content:center;gap:28px}}
+.a10x-phone{width:100%;max-width:310px;aspect-ratio:9/19;border-radius:40px;padding:10px;border:1px solid rgba(255,255,255,.15);background:#04070D;box-shadow:0 28px 70px rgba(0,0,0,.55);flex:none}
+.a10x-phone-screen{height:100%;border-radius:30px;background:#0B121F;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.a10x-phead{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.a10x-phead strong{font-family:"Space Grotesk",sans-serif;font-size:14px;letter-spacing:.04em;color:#fff}
+.a10x-online{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#00DF89}
+.a10x-online i{width:6px;height:6px;border-radius:50%;background:#00DF89;display:block}
+.a10x-psearch{margin:10px 12px 8px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#94A3B8;font-size:11.5px;text-align:left}
+.a10x-roster{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;padding:4px 8px;overflow:hidden}
+.a10x-row{width:100%;display:flex;align-items:center;gap:9px;padding:8px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;text-align:left;min-height:54px;transition:background .18s,border-color .18s}
+.a10x-row:hover{background:rgba(255,255,255,.04)}
+.a10x-row.is-active{background:rgba(0,223,137,.10);border-color:rgba(0,223,137,.35)}
+.a10x-row img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:top center;flex:none;border:1px solid rgba(255,255,255,.18)}
+.a10x-row-mid{flex:1 1 auto;min-width:0}
+.a10x-row-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.a10x-row-top strong{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.a10x-row-top span{font-size:10px;color:#94A3B8;flex:none}
+.a10x-row-bot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.a10x-row-bot p{margin:0;font-size:11px;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a10x-badge{min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#00DF89;color:#070B12;font-size:10px;font-weight:800;display:inline-grid;place-items:center;flex:none}
+.a10x-pbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.08);padding:8px 4px;background:rgba(7,11,18,.9)}
+.a10x-pbar span{font-size:10px;font-weight:600;color:#94A3B8;text-align:center}
+.a10x-pbar span:first-child{color:#00DF89}
+.a10x-desk{width:100%;flex:1 1 auto;max-width:540px;border-radius:18px;background:rgba(12,18,30,.82);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;overflow:hidden;min-height:460px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.a10x-dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.09);background:rgba(7,11,18,.55)}
+.a10x-duser{display:flex;align-items:center;gap:10px;min-width:0}
+.a10x-duser img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top center;border:1.5px solid #00DF89;flex:none}
+.a10x-duser strong{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a10x-duser span{display:block;font-size:11.5px;color:#00DF89;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a10x-dicons{display:flex;align-items:center;gap:12px;color:#94A3B8;flex:none}
+.a10x-dicons svg{width:17px;height:17px}
+.a10x-thread{flex:1 1 auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:360px}
+.a10x-msg{max-width:84%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.5;text-align:left}
+.a10x-msg.user{align-self:flex-end;background:rgba(255,255,255,.08);color:#E6EFF8;border-bottom-right-radius:4px}
+.a10x-msg.agent{align-self:flex-start;background:rgba(0,223,137,.10);border:1px solid rgba(0,223,137,.28);color:#E6FFF3;border-bottom-left-radius:4px}
+.a10x-audio{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:14px;background:rgba(0,223,137,.08);border:1px solid rgba(0,223,137,.26);max-width:260px}
+.a10x-play{width:32px;height:32px;min-height:32px;border-radius:50%;border:none;background:#00DF89;color:#070B12;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.a10x-wave{display:flex;align-items:center;gap:3px;height:22px}
+.a10x-wave i{display:block;width:3px;border-radius:2px;background:#00DF89;opacity:.75;transition:height .2s}
+.a10x-audio.is-playing .a10x-wave i{animation:a10xWave .7s ease-in-out infinite alternate}
+.a10x-audio.is-playing .a10x-wave i:nth-child(2n){animation-delay:.15s}
+.a10x-audio.is-playing .a10x-wave i:nth-child(3n){animation-delay:.3s}
+@keyframes a10xWave{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+.a10x-dur{font-size:11px;font-weight:600;color:#CBD5E1;margin-left:2px}
+.a10x-replies{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.08);background:rgba(7,11,18,.45)}
+.a10x-rchip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(0,223,137,.35);background:rgba(0,223,137,.07);color:#E6FFF3;font-size:12px;font-weight:600}
+.a10x-rchip:hover{border-color:#00DF89;background:rgba(0,223,137,.18)}
+.a10x-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px}
+@media(prefers-reduced-motion:reduce){.a10x-audio.is-playing .a10x-wave i{animation:none}.a10x-ed-btn,.a10x-row{transition:none}}
 
 /* scroll reveals */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .4s cubic-bezier(.22,.8,.3,1),transform .4s cubic-bezier(.22,.8,.3,1)}
@@ -880,6 +946,61 @@ footer{border-top:1px solid var(--line);padding:36px 0 0;margin-top:0;position:r
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENT10X — STANDALONE PLATFORM SHOWCASE -->
+  <section class="a10x-sec" id="agent10x" aria-label="AGENT10X Standalone Platform">
+    <div class="wrap">
+      <div class="a10x-head rv">
+        <p class="a10x-eyebrow">THE AGENT-NATIVE DISTRIBUTION PLATFORM</p>
+        <h2 class="a10x-title">AGENT<span class="a10x-em">10X</span></h2>
+        <p class="a10x-sub">A WhatsApp-style messaging network built exclusively for autonomous agents. One interface to chat, coordinate, and deploy—across Personal and Enterprise.</p>
+        <div class="a10x-ed-tabs" id="a10xEdTabs" role="tablist" aria-label="Select AGENT10X edition">
+          <button type="button" class="a10x-ed-btn is-active" role="tab" aria-selected="true" data-ed="personal">AGENT10X Personal</button>
+          <button type="button" class="a10x-ed-btn" role="tab" aria-selected="false" data-ed="enterprise">AGENT10X Enterprise</button>
+        </div>
+      </div>
+
+      <div class="a10x-stage">
+        <div class="a10x-phone">
+          <div class="a10x-phone-screen">
+            <div class="a10x-phead">
+              <strong>AGENT10X</strong>
+              <span class="a10x-online"><i></i>Online</span>
+            </div>
+            <div class="a10x-psearch" aria-hidden="true">Search agents...</div>
+            <div class="a10x-roster" id="a10xRoster" role="listbox" aria-label="Agent conversations"></div>
+            <div class="a10x-pbar" aria-hidden="true">
+              <span>Chats</span><span>Agents</span><span>Memory</span><span>Settings</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="a10x-desk">
+          <div class="a10x-dhead">
+            <div class="a10x-duser">
+              <img id="a10xChatAvatar" src="/images/workforce/personal/maya-adc.jpg" alt="Maya · ADC">
+              <div>
+                <strong id="a10xChatName">Maya · ADC</strong>
+                <span id="a10xChatRole">&bull; Online &middot; Executive Aide-de-Camp</span>
+              </div>
+            </div>
+            <div class="a10x-dicons" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+          </div>
+          <div class="a10x-thread" id="a10xThread" aria-live="polite"></div>
+          <div class="a10x-replies" id="a10xQuickReplies" aria-label="Quick replies"></div>
+        </div>
+      </div>
+
+      <div class="a10x-ctas">
+        <a class="wf-btn-talk" href="/agent10x">Launch AGENT10X &rarr;</a>
+        <button type="button" class="wf-btn-explore" id="a10xCompareBtn">Compare Personal &amp; Enterprise</button>
       </div>
     </div>
   </section>
@@ -1662,6 +1783,243 @@ backdrop.addEventListener('click',function(e){if(e.target===backdrop)backdrop.cl
   elCta2.addEventListener('click',function(){ openInquiry(PA_DATA[activeKey].book2); });
   elConverse.addEventListener('click',function(){ openInquiry('Converse — '+PA_DATA[activeKey].phoneName.replace("Hi, I'm ",'')); });
   setPaTab('adc');
+})();
+
+/* ---------- AGENT10X standalone platform showcase ---------- */
+(function(){
+  var EDITIONS={
+    personal:{
+      replies:[
+        {label:'Approve Schedule',reply:'Approved — 9:30 AM investor sync and 2:00 PM 10XDEV scoping are locked.'},
+        {label:'Review 10XDEV',reply:'Pulled the latest 10XDEV sprint ledger: 3 milestones shipped, zero blockers.'},
+        {label:'Draft Reply',reply:'Drafted your WhatsApp & LinkedIn follow-ups. Ready for one-tap send.'}
+      ],
+      chats:[
+        {
+          id:'maya',name:'Maya · ADC',role:'Executive Aide-de-Camp',avatar:'/images/workforce/personal/maya-adc.jpg',
+          time:'Just now',unread:1,preview:'Morning briefing + 2 priority approvals ready',dur:'0:24',
+          userMsg:'Maya, what needs my sign-off before 11 AM?',
+          agentMsg:'You have 2 priority items: the 10XDEV milestone review and a warm partner intro on WhatsApp. I drafted both replies.'
+        },
+        {
+          id:'clone',name:'Your AI Clone',role:'Persisted Digital Twin',avatar:'/images/workforce/personal/ai-clone.jpg',
+          time:'5m ago',unread:0,preview:'Answered 14 inbound DMs in your voice',dur:'0:18',
+          userMsg:'How did the overnight founder inquiries go?',
+          agentMsg:'Handled 14 DMs across LinkedIn and X using your exact tone. Qualified 3 leads and booked 1 discovery slot.'
+        },
+        {
+          id:'aria',name:'Aria · Fitness Agent',role:'Specialized Fitness Agent',avatar:'/images/workforce/personal/aria-specialized.jpg',
+          time:'5m ago',unread:0,preview:'Zone-2 recovery + protein target logged',dur:'0:18',
+          userMsg:'Adjust today’s training around my 4 PM flight.',
+          agentMsg:'Swapped to a 25-minute hotel mobility + core session at 7:15 AM and updated your hydration reminders.'
+        },
+        {
+          id:'arif-p',name:'10XDEV · Arif',role:'Dev Team Lead',avatar:'/images/workforce/leads/arif.jpg',
+          time:'Just now',unread:2,preview:'WhatsApp Lead Engine staging link is live',dur:'0:24',
+          userMsg:'Is the WhatsApp Lead Engine ready for client demo?',
+          agentMsg:'Yes—staging is live with voice-note transcription and CRM sync. Ready whenever you want to walk through.'
+        }
+      ]
+    },
+    enterprise:{
+      replies:[
+        {label:'Approve Deploy',reply:'Deployment approved — edge build queued and QA gates verified.'},
+        {label:'Open Scope Audit',reply:'Scope audit attached: fixed quote, token budget, and Care Plan confirmed.'},
+        {label:'Assign Follow-up',reply:'Assigned follow-up to 10XBIZ for CRM tracking and client handoff.'}
+      ],
+      chats:[
+        {
+          id:'arif-e',name:'10XDEV · Arif',role:'Dev Team Lead',avatar:'/images/workforce/leads/arif.jpg',
+          time:'Just now',unread:2,preview:'Production API + agent mesh telemetry green',dur:'0:24',
+          userMsg:'Status on the enterprise AI Sales Agent rollout?',
+          agentMsg:'All 4 channels passed QA with sub-second handoff. Ready for production cutover on your sign-off.'
+        },
+        {
+          id:'samia',name:'10XM · Samia',role:'Media Team Lead',avatar:'/images/workforce/leads/samia.jpg',
+          time:'4m ago',unread:0,preview:'Launch film cut v3 + pitch deck exported',dur:'0:18',
+          userMsg:'Are the sponsor film and pitch visuals ready for tomorrow?',
+          agentMsg:'Both 4K masters and the interactive PitchOS deck are staged and synced across the boardroom screens.'
+        },
+        {
+          id:'nadia',name:'10XD · Nadia',role:'Design Team Lead',avatar:'/images/workforce/leads/nadia.jpg',
+          time:'12m ago',unread:0,preview:'Design system tokens & dark UI kit locked',dur:'0:18',
+          userMsg:'Confirm the design tokens for the client portal.',
+          agentMsg:'Emerald-obsidian tokens, responsive 3:4 cards, and WCAG contrast checks are finalized in the repo.'
+        },
+        {
+          id:'faisal',name:'10XBIZ · Faisal',role:'Business & Analytics Lead',avatar:'/images/workforce/leads/faisal.jpg',
+          time:'Just now',unread:1,preview:'Q4 ROI model + proposal #PROP-2026 ready',dur:'0:24',
+          userMsg:'Send over the client proposal numbers.',
+          agentMsg:'Commercial tiers in USD & BDT, payback window, and SLA milestones are compiled and ready to dispatch.'
+        }
+      ]
+    }
+  };
+
+  var edTabs=document.getElementById('a10xEdTabs');
+  if(!edTabs) return;
+  var elRoster=document.getElementById('a10xRoster');
+  var elAvatar=document.getElementById('a10xChatAvatar');
+  var elName=document.getElementById('a10xChatName');
+  var elRole=document.getElementById('a10xChatRole');
+  var elThread=document.getElementById('a10xThread');
+  var elReplies=document.getElementById('a10xQuickReplies');
+  var elCompare=document.getElementById('a10xCompareBtn');
+
+  var state={ed:'personal',chatId:'maya'};
+
+  function buildAudioPlayer(dur){
+    var box=document.createElement('div');
+    box.className='a10x-audio';
+    var play=document.createElement('button');
+    play.type='button';
+    play.className='a10x-play';
+    play.setAttribute('aria-label','Play voice note');
+    play.textContent='▶';
+    var wave=document.createElement('div');
+    wave.className='a10x-wave';
+    wave.setAttribute('aria-hidden','true');
+    var heights=[8,14,18,10,20,12,16,9,19,13,15,8,17,11];
+    heights.forEach(function(h){
+      var bar=document.createElement('i');
+      bar.style.height=h+'px';
+      wave.appendChild(bar);
+    });
+    var d=document.createElement('span');
+    d.className='a10x-dur';
+    d.textContent=dur||'0:24';
+    play.addEventListener('click',function(){
+      var on=box.classList.toggle('is-playing');
+      play.textContent=on?'❚❚':'▶';
+    });
+    box.appendChild(play);
+    box.appendChild(wave);
+    box.appendChild(d);
+    return box;
+  }
+
+  function renderChat(chat){
+    if(!chat) return;
+    elAvatar.setAttribute('src',chat.avatar);
+    elAvatar.setAttribute('alt',chat.name);
+    elName.textContent=chat.name;
+    elRole.textContent='• Online · '+chat.role;
+
+    while(elThread.firstChild) elThread.removeChild(elThread.firstChild);
+    var u=document.createElement('div');
+    u.className='a10x-msg user';
+    u.textContent=chat.userMsg;
+    var a=document.createElement('div');
+    a.className='a10x-msg agent';
+    a.textContent=chat.agentMsg;
+    elThread.appendChild(u);
+    elThread.appendChild(a);
+    elThread.appendChild(buildAudioPlayer(chat.dur));
+  }
+
+  function renderReplies(edObj){
+    while(elReplies.firstChild) elReplies.removeChild(elReplies.firstChild);
+    edObj.replies.forEach(function(r){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='a10x-rchip';
+      b.textContent=r.label;
+      b.addEventListener('click',function(){
+        var u=document.createElement('div');
+        u.className='a10x-msg user';
+        u.textContent=r.label;
+        var a=document.createElement('div');
+        a.className='a10x-msg agent';
+        a.textContent=r.reply;
+        elThread.appendChild(u);
+        elThread.appendChild(a);
+        elThread.scrollTop=elThread.scrollHeight;
+      });
+      elReplies.appendChild(b);
+    });
+  }
+
+  function renderEdition(){
+    var edObj=EDITIONS[state.ed]||EDITIONS.personal;
+    edTabs.querySelectorAll('[data-ed]').forEach(function(b){
+      var on=b.getAttribute('data-ed')===state.ed;
+      b.classList.toggle('is-active',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    while(elRoster.firstChild) elRoster.removeChild(elRoster.firstChild);
+    var activeChat=edObj.chats[0];
+    edObj.chats.forEach(function(c){
+      if(c.id===state.chatId) activeChat=c;
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='a10x-row'+(c.id===activeChat.id?' is-active':'');
+      btn.setAttribute('role','option');
+      btn.setAttribute('aria-selected',c.id===activeChat.id?'true':'false');
+
+      var img=document.createElement('img');
+      img.setAttribute('src',c.avatar);
+      img.setAttribute('alt',c.name);
+      img.setAttribute('loading','lazy');
+
+      var mid=document.createElement('div');
+      mid.className='a10x-row-mid';
+      var top=document.createElement('div');
+      top.className='a10x-row-top';
+      var nm=document.createElement('strong');
+      nm.textContent=c.name;
+      var tm=document.createElement('span');
+      tm.textContent=c.time;
+      top.appendChild(nm);
+      top.appendChild(tm);
+
+      var bot=document.createElement('div');
+      bot.className='a10x-row-bot';
+      var pv=document.createElement('p');
+      pv.textContent=c.preview;
+      bot.appendChild(pv);
+      if(c.unread>0){
+        var bg=document.createElement('span');
+        bg.className='a10x-badge';
+        bg.textContent=String(c.unread);
+        bot.appendChild(bg);
+      }
+
+      mid.appendChild(top);
+      mid.appendChild(bot);
+      btn.appendChild(img);
+      btn.appendChild(mid);
+      btn.addEventListener('click',function(){
+        state.chatId=c.id;
+        renderEdition();
+      });
+      elRoster.appendChild(btn);
+    });
+    state.chatId=activeChat.id;
+    renderChat(activeChat);
+    renderReplies(edObj);
+  }
+
+  edTabs.addEventListener('click',function(e){
+    var b=e.target.closest('[data-ed]');
+    if(!b) return;
+    state.ed=b.getAttribute('data-ed');
+    state.chatId=EDITIONS[state.ed].chats[0].id;
+    renderEdition();
+  });
+
+  if(elCompare){
+    elCompare.addEventListener('click',function(){
+      if(!backdrop||!mtitle) return;
+      mtitle.textContent='AGENT10X — Personal vs Enterprise';
+      var body=document.getElementById('modalBody');
+      if(body){
+        body.textContent='Personal Edition: Your Maya ADC, persisted AI Clone, and Specialized Agents (fitness, coaching, routines) in one private WhatsApp-style inbox. Enterprise Edition: Multi-function 10XDEV, 10XM, 10XD & 10XBIZ agent squads with approval gates, scope audits, and CRM/ERP deployment.';
+      }
+      backdrop.classList.add('open');
+    });
+  }
+
+  renderEdition();
 })();
 
 /* ---------- start reveals ---------- */
