@@ -101,7 +101,7 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
 .divider-marquee{border-bottom:1px solid rgba(255,255,255,.12);background:rgba(12,20,32,.55)}
 @keyframes scrollx{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-#manifesto,#channels,#core-products,#workforce,#showroom,#capabilities,#roadmap,#pricing,#contact{scroll-margin-top:68px}
+#manifesto,#channels,#core-products,#workforce,#personal-agents,#showroom,#capabilities,#roadmap,#pricing,#contact{scroll-margin-top:68px}
 
 /* ============ VISION & ASSET MANIFESTO ============ */
 .manifesto{position:relative;overflow:hidden;background:#070B12;padding:56px 0 32px;border-top:1px solid rgba(255,255,255,.08)}
@@ -161,7 +161,7 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
 }
 
 /* ============ CORE PRODUCTS INTRO ============ */
-.core-intro{position:relative;overflow:hidden;background:#070B12;padding:48px 0 96px}
+.core-intro{position:relative;overflow:hidden;background:#070B12;padding:48px 0 32px}
 .core-intro::before,.core-intro::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
 .core-intro::before{width:520px;height:520px;right:-140px;top:-120px;background:radial-gradient(circle,rgba(0,229,128,.05) 0%,transparent 70%)}
 .core-intro::after{width:520px;height:520px;left:-140px;bottom:-140px;background:radial-gradient(circle,rgba(0,229,128,.05) 0%,transparent 70%)}
@@ -173,16 +173,16 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
 .core-intro-body strong{color:#FFFFFF;font-weight:600}
 .core-intro-body em{font-style:italic;color:#FFFFFF}
 @media(min-width:768px){
-  .core-intro{padding:64px 0 128px}
+  .core-intro{padding:64px 0 48px}
   .core-intro-sub{font-size:24px}
 }
 
 /* ============ 10XWORKFORCE — TEAM & PRODUCT SHOWCASE + INTERACTIVE MODAL ============ */
-.wf{position:relative;overflow:hidden;background:#070B12;padding:80px 0;border-top:1px solid rgba(255,255,255,.08)}
+.wf{position:relative;overflow:hidden;background:#070B12;padding:32px 0 80px}
 .wf::before{content:"";position:absolute;width:540px;height:540px;left:4%;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,223,137,.05) 0%,transparent 70%);pointer-events:none}
 .wf .wrap{position:relative;z-index:1}
 .wf-showcase{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
-@media(min-width:768px){.wf{padding:112px 0}}
+@media(min-width:768px){.wf{padding:48px 0 112px}}
 @media(min-width:900px){.wf-showcase{grid-template-columns:repeat(12,minmax(0,1fr));gap:48px 56px}}
 .wf-card-col{display:flex;justify-content:center}
 @media(min-width:900px){.wf-card-col{grid-column:span 5 / span 5;justify-content:flex-start}}
@@ -322,6 +322,46 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:.95;letter-spacing:-
   .wf-book-grid{grid-template-columns:1fr;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.wf-portrait-wrap img,.wf-lead-card img,.wf-tab,.wf-mode-btn,.wf-thumb{transition:none}}
+
+/* ============ PERSONAL & INDIVIDUAL AGENTS ============ */
+.pa{position:relative;overflow:hidden;background:#070B12;padding:80px 0}
+.pa::before{content:"";position:absolute;width:540px;height:540px;right:4%;top:50%;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(0,223,137,.05) 0%,transparent 70%);pointer-events:none}
+.pa .wrap{position:relative;z-index:1}
+@media(min-width:768px){.pa{padding:112px 0}}
+.pa-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:36px}
+.pa-tab{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(12,20,32,.75);color:#CBD5E1;font-size:13px;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.pa-tab:hover{border-color:rgba(0,223,137,.55);color:#fff}
+.pa-tab.is-active{background:#00DF89;border-color:#00DF89;color:#070B12}
+.pa-grid{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+@media(min-width:900px){.pa-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:48px}}
+.pa-copy{display:flex;flex-direction:column;align-items:flex-start}
+@media(min-width:900px){.pa-copy{grid-column:span 7 / span 7}}
+.pa-eyebrow{margin:0 0 12px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#00DF89}
+.pa-title{margin:0;font-family:"Space Grotesk",sans-serif;font-size:clamp(34px,5vw,56px);line-height:1.02;font-weight:700;color:#fff}
+.pa-em{color:#00DF89}
+.pa-desc{margin:18px 0 0;max-width:560px;font-size:clamp(16px,1.4vw,18px);line-height:1.65;color:#CBD5E1}
+.pa-subfilter{margin-top:22px;width:100%;max-width:540px}
+.pa-subfilter[hidden]{display:none}
+.pa-sub-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pa-sub-btn{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#CBD5E1;font-size:12px;font-weight:600}
+.pa-sub-btn.is-active{border-color:#00DF89;background:rgba(0,223,137,.14);color:#00DF89}
+.pa-sub-status{margin:10px 0 0;font-size:13px;color:#94A3B8;line-height:1.45}
+.pa-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.pa-utils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:520px;margin-top:32px;padding-top:26px;border-top:1px solid rgba(255,255,255,.1)}
+@media(min-width:560px){.pa-utils{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pa-util{display:flex;align-items:center;gap:8px;color:#CBD5E1;font-size:12.5px;font-weight:600}
+.pa-util svg{width:18px;height:18px;color:#00DF89;flex:none}
+.pa-phone-col{display:flex;justify-content:center}
+@media(min-width:900px){.pa-phone-col{grid-column:span 5 / span 5;justify-content:flex-end}}
+.pa-phone{position:relative;width:100%;max-width:340px;aspect-ratio:9/19;border-radius:44px;padding:10px;border:1px solid rgba(255,255,255,.15);background:#04070D;box-shadow:0 28px 70px rgba(0,0,0,.55)}
+.pa-notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:86px;height:18px;border-radius:999px;background:#04070D;z-index:4;border:1px solid rgba(255,255,255,.08)}
+.pa-screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--navy2)}
+.pa-screen img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:opacity .25s ease}
+.pa-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 48%,rgba(7,11,18,.92) 78%,#070B12 100%)}
+.pa-phone-overlay{position:absolute;left:18px;right:18px;bottom:22px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+.pa-phone-overlay h3{margin:0;font-family:"Space Grotesk",sans-serif;font-size:23px;line-height:1.1;color:#fff}
+.pa-phone-overlay p{margin:0;font-size:12.5px;font-weight:500;color:#CBD5E1}
+@media(prefers-reduced-motion:reduce){.pa-screen img,.pa-tab{transition:none}}
 
 /* scroll reveals */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .4s cubic-bezier(.22,.8,.3,1),transform .4s cubic-bezier(.22,.8,.3,1)}
@@ -613,7 +653,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 0;margin-top:0;position:r
     <div class="core-intro-inner rv">
       <h2><span class="cp-em">GRO10X Core</span> Products</h2>
       <p class="core-intro-sub">Building Autonomous Agents That Compound In Value.</p>
-      <p class="core-intro-body">Our ecosystem isn&rsquo;t just about automation—it&rsquo;s about ownership and permanence. From <strong>Personal Digital Twins</strong> and <strong>Autonomous Workforces</strong> to Cross-Channel Distribution and Institutional Placement, we design socialized agents that build real equity. Whether empowering an individual or scaling a global enterprise, GRO10X ensures autonomous intelligence works for <em>Everyone</em>, growing stronger with every connection.</p>
+      <p class="core-intro-body">Our ecosystem isn&rsquo;t just about automation—it&rsquo;s about ownership and permanence. From <strong>10XWORKFORCE</strong> and <strong>ADC</strong> to <strong>AI Clone</strong> and <strong>Specialized Agents</strong>, we design socialized agents that build real equity. Whether empowering an individual or scaling a global enterprise, GRO10X ensures autonomous intelligence works for <em>Everyone</em>, growing stronger with every connection.</p>
     </div>
   </section>
 
@@ -794,6 +834,55 @@ footer{border-top:1px solid var(--line);padding:36px 0 0;margin-top:0;position:r
       </div>
     </div>
   </div>
+
+  <!-- PERSONAL & INDIVIDUAL AGENTS -->
+  <section class="pa" id="personal-agents" aria-label="Personal and Individual AI Agents">
+    <div class="wrap">
+      <div class="pa-tabs" id="paTabs" role="tablist" aria-label="Select personal agent category">
+        <button type="button" class="pa-tab is-active" role="tab" aria-selected="true" data-pa="adc">01 &middot; ADC (Aide-de-Camp)</button>
+        <button type="button" class="pa-tab" role="tab" aria-selected="false" data-pa="clone">02 &middot; AI Clone</button>
+        <button type="button" class="pa-tab" role="tab" aria-selected="false" data-pa="specialized">03 &middot; Specialized Agents</button>
+      </div>
+
+      <div class="pa-grid">
+        <div class="pa-copy">
+          <p class="pa-eyebrow" id="paEyebrow">PERSONAL EXECUTIVE AGENT &middot; 01</p>
+          <h2 class="pa-title" id="paTitle">ADC <span class="pa-em">Aide-de-Camp</span></h2>
+          <p class="pa-desc" id="paDesc">Your dedicated executive chief of staff—managing briefings, inbox triage, voice scheduling, and cross-channel follow-ups around the clock.</p>
+
+          <div class="pa-subfilter" id="paSubFilter" hidden>
+            <div class="pa-sub-btns" id="paSubBtns" role="group" aria-label="Specialized agent track">
+              <button type="button" class="pa-sub-btn is-active" data-sub="all">All Agents</button>
+              <button type="button" class="pa-sub-btn" data-sub="originals">GRO10X Originals</button>
+              <button type="button" class="pa-sub-btn" data-sub="custom">Custom Client Builds</button>
+            </div>
+            <p class="pa-sub-status" id="paSubStatus" aria-live="polite">Showing GRO10X Originals and Custom Client Builds—ready to deploy or tailor to your workflow.</p>
+          </div>
+
+          <div class="pa-actions">
+            <button type="button" class="wf-btn-talk" id="paCtaPrimary">Deploy Your ADC &rarr;</button>
+            <button type="button" class="wf-btn-explore" id="paCtaSecondary">Explore Personal Agents</button>
+          </div>
+
+          <div class="pa-utils" id="paUtils" aria-label="Core capabilities"></div>
+        </div>
+
+        <div class="pa-phone-col">
+          <div class="pa-phone">
+            <div class="pa-notch" aria-hidden="true"></div>
+            <div class="pa-screen">
+              <img id="paPhoneImg" src="/images/workforce/personal/maya-adc.jpg" alt="Maya — Your Executive ADC" loading="lazy" decoding="async">
+              <div class="pa-phone-overlay">
+                <h3 id="paPhoneName">Hi, I&rsquo;m Maya</h3>
+                <p id="paPhoneRole">Your Executive ADC</p>
+                <button type="button" class="wf-converse-btn" id="paConverseBtn">Let&rsquo;s Converse</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- INTERACTIVE SHOWROOM -->
   <section class="section" style="padding-top:56px" id="showroom">
@@ -1410,6 +1499,170 @@ document.querySelectorAll('[data-book]').forEach(function(el){el.addEventListene
 })();
 document.getElementById('modalClose').addEventListener('click',function(){backdrop.classList.remove('open')});
 backdrop.addEventListener('click',function(e){if(e.target===backdrop)backdrop.classList.remove('open')});
+
+/* ---------- personal & individual agents ---------- */
+(function(){
+  var PA_DATA={
+    adc:{
+      eyebrow:'PERSONAL EXECUTIVE AGENT · 01',
+      prefix:'ADC ',
+      accent:'Aide-de-Camp',
+      desc:'Your dedicated executive chief of staff—managing briefings, inbox triage, voice scheduling, and cross-channel follow-ups around the clock.',
+      cta1:'Deploy Your ADC →',
+      cta2:'Explore Personal Agents',
+      book1:'Deploy Your ADC — Maya Executive Aide-de-Camp',
+      book2:'Explore Personal Agents',
+      img:'/images/workforce/personal/maya-adc.jpg',
+      alt:'Maya — Your Executive ADC',
+      phoneName:"Hi, I'm Maya",
+      phoneRole:'Your Executive ADC',
+      utils:[
+        {label:'Briefings',path:'M4 6h16M4 12h16M4 18h10'},
+        {label:'Voice',path:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3'},
+        {label:'Memory',path:'M12 3a9 9 0 1 0 9 9M12 7v5l3 3'},
+        {label:'Channels',path:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'}
+      ]
+    },
+    clone:{
+      eyebrow:'PERSISTED DIGITAL TWIN · 02',
+      prefix:'AI ',
+      accent:'Clone',
+      desc:'A lasting, socialized digital twin trained on your voice, judgment, and relationships—preserving institutional equity and continuity.',
+      cta1:'Build Your AI Clone →',
+      cta2:'How Preservation Works',
+      book1:'Build Your AI Clone',
+      book2:'AI Clone — How Preservation Works',
+      img:'/images/workforce/personal/ai-clone.jpg',
+      alt:'Your Clone — Persisted Digital Twin',
+      phoneName:"Hi, I'm Your Clone",
+      phoneRole:'Persisted Digital Twin',
+      utils:[
+        {label:'Voice',path:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3'},
+        {label:'Memory',path:'M12 3a9 9 0 1 0 9 9M12 7v5l3 3'},
+        {label:'Continuity',path:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3'},
+        {label:'Vault',path:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'}
+      ]
+    },
+    specialized:{
+      eyebrow:'DOMAIN-TRAINED SPECIALISTS · 03',
+      prefix:'Specialized ',
+      accent:'Agents',
+      desc:'Purpose-built agents for fitness, coaching, daily routines, and bespoke client workflows—available as GRO10X Originals or Custom Builds.',
+      cta1:'Explore Specialized Agents →',
+      cta2:'Commission a Custom Agent',
+      book1:'Explore Specialized Agents',
+      book2:'Commission a Custom Specialized Agent',
+      img:'/images/workforce/personal/aria-specialized.jpg',
+      alt:'Coach Aria — Specialized Fitness Agent',
+      phoneName:"Hi, I'm Coach Aria",
+      phoneRole:'Specialized Fitness Agent',
+      utils:[
+        {label:'Fitness',path:'M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'},
+        {label:'Coaching',path:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'},
+        {label:'Routines',path:'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'},
+        {label:'Custom Builds',path:'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'}
+      ]
+    }
+  };
+  var SUB_STATUS={
+    all:'Showing GRO10X Originals and Custom Client Builds—ready to deploy or tailor to your workflow.',
+    originals:'GRO10X Originals: Ready-to-deploy specialists like Coach Aria (Fitness), Routine Architects, and Study Coaches.',
+    custom:'Custom Client Builds: Bespoke domain agents engineered around your private methodology, tools, and audience.'
+  };
+
+  var tabsEl=document.getElementById('paTabs');
+  if(!tabsEl) return;
+  var elEye=document.getElementById('paEyebrow');
+  var elTitle=document.getElementById('paTitle');
+  var elDesc=document.getElementById('paDesc');
+  var elSub=document.getElementById('paSubFilter');
+  var elSubBtns=document.getElementById('paSubBtns');
+  var elSubStatus=document.getElementById('paSubStatus');
+  var elCta1=document.getElementById('paCtaPrimary');
+  var elCta2=document.getElementById('paCtaSecondary');
+  var elUtils=document.getElementById('paUtils');
+  var elImg=document.getElementById('paPhoneImg');
+  var elPName=document.getElementById('paPhoneName');
+  var elPRole=document.getElementById('paPhoneRole');
+  var elConverse=document.getElementById('paConverseBtn');
+  var activeKey='adc';
+
+  function openInquiry(label){
+    if(!backdrop||!mtitle) return;
+    mtitle.textContent=label;
+    var body=document.getElementById('modalBody');
+    if(body) body.textContent='Start your '+label+' session with our team in Dhaka. Reach us directly by email or WhatsApp below to schedule.';
+    backdrop.classList.add('open');
+  }
+
+  function renderUtils(items){
+    while(elUtils.firstChild) elUtils.removeChild(elUtils.firstChild);
+    items.forEach(function(u){
+      var row=document.createElement('div');
+      row.className='pa-util';
+      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 24 24');
+      svg.setAttribute('fill','none');
+      svg.setAttribute('stroke','currentColor');
+      svg.setAttribute('stroke-width','2');
+      svg.setAttribute('stroke-linecap','round');
+      svg.setAttribute('stroke-linejoin','round');
+      svg.setAttribute('aria-hidden','true');
+      var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',u.path);
+      svg.appendChild(p);
+      var sp=document.createElement('span');
+      sp.textContent=u.label;
+      row.appendChild(svg);
+      row.appendChild(sp);
+      elUtils.appendChild(row);
+    });
+  }
+
+  function setPaTab(key){
+    var d=PA_DATA[key]; if(!d) return;
+    activeKey=key;
+    tabsEl.querySelectorAll('[data-pa]').forEach(function(b){
+      var on=b.getAttribute('data-pa')===key;
+      b.classList.toggle('is-active',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    elEye.textContent=d.eyebrow;
+    while(elTitle.firstChild) elTitle.removeChild(elTitle.firstChild);
+    elTitle.appendChild(document.createTextNode(d.prefix));
+    var em=document.createElement('span'); em.className='pa-em'; em.textContent=d.accent;
+    elTitle.appendChild(em);
+    elDesc.textContent=d.desc;
+    elSub.hidden=(key!=='specialized');
+    elCta1.textContent=d.cta1;
+    elCta2.textContent=d.cta2;
+    elImg.setAttribute('src',d.img);
+    elImg.setAttribute('alt',d.alt);
+    elPName.textContent=d.phoneName;
+    elPRole.textContent=d.phoneRole;
+    renderUtils(d.utils);
+  }
+
+  tabsEl.addEventListener('click',function(e){
+    var b=e.target.closest('[data-pa]');
+    if(b) setPaTab(b.getAttribute('data-pa'));
+  });
+  if(elSubBtns){
+    elSubBtns.addEventListener('click',function(e){
+      var b=e.target.closest('[data-sub]');
+      if(!b) return;
+      var k=b.getAttribute('data-sub');
+      elSubBtns.querySelectorAll('[data-sub]').forEach(function(btn){
+        btn.classList.toggle('is-active',btn.getAttribute('data-sub')===k);
+      });
+      if(elSubStatus) elSubStatus.textContent=SUB_STATUS[k]||SUB_STATUS.all;
+    });
+  }
+  elCta1.addEventListener('click',function(){ openInquiry(PA_DATA[activeKey].book1); });
+  elCta2.addEventListener('click',function(){ openInquiry(PA_DATA[activeKey].book2); });
+  elConverse.addEventListener('click',function(){ openInquiry('Converse — '+PA_DATA[activeKey].phoneName.replace("Hi, I'm ",'')); });
+  setPaTab('adc');
+})();
 
 /* ---------- start reveals ---------- */
 observeReveals(document);
